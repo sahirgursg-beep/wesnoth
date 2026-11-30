@@ -1,0 +1,2 @@
+-rw-r--r-- 1 runner runner   265110 Nov 30 09:41 /home/runner/webbuild/build/wesnoth.js
+-rwxr-xr-x 1 runner runner 62998110 Nov 30 09:41 /home/runner/webbuild/build/wesnoth.wasm
