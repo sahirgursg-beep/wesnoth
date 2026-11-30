@@ -286,10 +286,10 @@
       overlay.style.display = "none";
     },
     preRun: [() => {
-      // Testing aid: ?args=--campaign=heir_2_the_throne+--campaign-difficulty=1
-      // appends command line options (space separated).
+      // Testing aid: ?args=--campaign=Heir 2 The Throne|--campaign-difficulty=1
+      // appends command line options (separated by "|").
       if (params.get("args")) {
-        Module.arguments.push(...params.get("args").split(" ").filter(Boolean));
+        Module.arguments.push(...params.get("args").split("|").filter(Boolean));
       }
       // The language picked on the page; the game uses it until another
       // one is chosen in its own preferences.
