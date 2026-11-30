@@ -229,6 +229,13 @@ bool update_framebuffer()
 
 	// Find max valid pixel scale at current output size.
 	point osize(window->get_output_size());
+	// A browser canvas can report a zero size for a moment (hidden tab,
+	// rotation, entering or leaving fullscreen); wait for a real size instead
+	// of dividing by zero below.
+	if(osize.x <= 0 || osize.y <= 0) {
+		WRN_DP << "output size is " << osize << ", not updating the framebuffer";
+		return false;
+	}
 	max_scale_ = std::min(
 		osize.x / pref_constants::min_window_width,
 		osize.y / pref_constants::min_window_height);
@@ -318,7 +325,7 @@ bool update_framebuffer()
 	input_area_ = {{}, wsize};
 
 	rect active_area = to_output(draw_area());
-	if (active_area.size() != osize) {
+	if (active_area.size() != osize && osize.x > 0 && osize.y > 0) {
 		LOG_DP << "render target offset: LT " << active_area.origin() << " RB "
 		       << osize - active_area.size() - active_area.origin();
 		// Translate active_area into display coordinates as input_area_
@@ -459,6 +466,9 @@ point draw_offset()
 	// so we just have to base our calculation on the known behaviour.
 	point osize = output_size();
 	point dsize = draw_size();
+	if(dsize.x <= 0 || dsize.y <= 0) {
+		return {};
+	}
 	point scale = osize / dsize;
 	return (osize - (scale * dsize)) / 2;
 }
@@ -473,6 +483,9 @@ rect to_output(const rect& r)
 	// Multiply r by integer scale, adding draw_offset to the position.
 	point dsize = current_render_target_.draw_size();
 	point osize = current_render_target_.get_raw_size();
+	if(dsize.x <= 0 || dsize.y <= 0) {
+		return r;
+	}
 	point pos = (r.origin() * (osize / dsize)) + draw_offset();
 	point size = r.size() * (osize / dsize);
 	return {pos, size};
