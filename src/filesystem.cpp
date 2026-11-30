@@ -1688,9 +1688,22 @@ utils::optional<std::string> get_binary_file_location(const std::string& type, c
 	if(result.empty()) {
 		DBG_FS << "  not found";
 		return utils::nullopt;
-	} else {
-		return result;
 	}
+
+#ifdef __EMSCRIPTEN__
+	// Browser build: an optional art package (see web/art) is mounted at
+	// /art with the same layout as the game data. A file there replaces the
+	// original of the same path; anything it lacks falls back to the original.
+	if(!game_config::path.empty() && result.compare(0, game_config::path.size() + 1, game_config::path + "/") == 0) {
+		const std::string replacement = "/art/" + result.substr(game_config::path.size() + 1);
+		if(file_exists(replacement)) {
+			DBG_FS << "  replaced by '" << replacement << "'";
+			return replacement;
+		}
+	}
+#endif
+
+	return result;
 }
 
 utils::optional<std::string> get_binary_dir_location(const std::string& type, const std::string& filename)

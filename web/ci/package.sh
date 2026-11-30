@@ -150,6 +150,22 @@ LANGUAGE_MAP="$WORK_DIR/language-packages.json"
 python3 -c 'import json,sys; print(json.dumps({l: "lang-" + l for l in sys.argv[1:]}))' "${LANGUAGES[@]}" > "$LANGUAGE_MAP"
 for lang in "${LANGUAGES[@]}"; do pack "lang-$lang"; done
 
+# --- optional new art (web/art mirrors the data layout; the engine prefers
+#     a file under /art over the original of the same path). Loaded only
+#     when the player picks the new art on the page.
+ART_PACKAGES="[]"
+if [ -n "$(find "$REPO_DIR/web/art" -type f \( -name '*.webp' -o -name '*.png' -o -name '*.jpg' \) 2>/dev/null | head -1)" ]; then
+	mkdir -p "$STAGE_DIR/art-new"
+	(cd "$REPO_DIR/web/art" && find . -type f \( -name '*.webp' -o -name '*.png' -o -name '*.jpg' \) -exec cp --parents {} "$STAGE_DIR/art-new/" \;)
+	python3 "$PACKAGER" "$SITE_DIR/art-new.data" \
+		--preload "$STAGE_DIR/art-new@/art" \
+		--js-output="$SITE_DIR/art-new.js" \
+		--use-preload-cache --no-node
+	ART_PACKAGES='["art-new"]'
+	echo "packed art-new: $(find "$STAGE_DIR/art-new" -type f | wc -l) files, $(du -h "$SITE_DIR/art-new.data" | cut -f1)"
+	rm -rf "$STAGE_DIR/art-new"
+fi
+
 # --- background packages, in the order they are fetched
 stage terrain data/core/images/terrain data/core/images/maps data/core/images/scenery data/core/images/halo
 # already in core
@@ -260,9 +276,9 @@ else
 	copy_engine "$BUILD_DIR" wesnoth
 fi
 [ -f "$SITE_DIR/wesnoth.js" ] || [ -f "$SITE_DIR/wesnoth-asyncify.js" ] || { echo "no engine built"; exit 1; }
-python3 - "$REPO_DIR/web/shell/index.html" "$SITE_DIR/index.html" "$CAMPAIGN_MAP" "$LANGUAGE_MAP" "${PACKAGES[@]}" <<'EOF'
+python3 - "$REPO_DIR/web/shell/index.html" "$SITE_DIR/index.html" "$CAMPAIGN_MAP" "$LANGUAGE_MAP" "$ART_PACKAGES" "${PACKAGES[@]}" <<'EOF'
 import json, sys
-src, dst, campaign_map, language_map, packages = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5:]
+src, dst, campaign_map, language_map, art, packages = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4], json.loads(sys.argv[5]), sys.argv[6:]
 html = open(src, encoding="utf-8").read()
 campaigns = json.load(open(campaign_map))
 languages = json.load(open(language_map))
@@ -272,8 +288,8 @@ tags = "\n".join('<script src="%s.js"></script>' % p for p in startup)
 import os
 sizes = {p: os.path.getsize(os.path.join(os.path.dirname(dst), p + ".data")) for p in packages}
 config = ("<script>window.wesnothBackgroundPackages = %s;\nwindow.wesnothCampaignPackages = %s;\n"
-          "window.wesnothLanguagePackages = %s;\nwindow.wesnothPackageSizes = %s;</script>") % (
-          json.dumps(background), json.dumps(campaigns), json.dumps(languages), json.dumps(sizes))
+          "window.wesnothLanguagePackages = %s;\nwindow.wesnothArtPackages = %s;\nwindow.wesnothPackageSizes = %s;</script>") % (
+          json.dumps(background), json.dumps(campaigns), json.dumps(languages), json.dumps(art), json.dumps(sizes))
 assert "<!-- PACKAGES -->" in html and "</head>" in html
 # the list must exist before the page script runs, so it goes into <head>
 html = html.replace("</head>", config + "\n</head>", 1)
