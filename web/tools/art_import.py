@@ -22,7 +22,7 @@ import os
 import sys
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -48,8 +48,8 @@ def remove_background(im, key):
     if key == "auto":
         h, w = alpha.shape
         s = max(4, min(h, w) // 40)
-        corners = np.concatenate([rgb[:s, :s].reshape(-1, 3), rgb[:s, -s:].reshape(-1, 3),
-                                  rgb[-s:, :s].reshape(-1, 3), rgb[-s:, -s:].reshape(-1, 3)])
+        # top corners only: generated figures often reach the bottom edge
+        corners = np.concatenate([rgb[:s, :s].reshape(-1, 3), rgb[:s, -s:].reshape(-1, 3)])
         color = np.median(corners, axis=0)
     else:
         color = np.array([int(key[i:i + 2], 16) for i in (1, 3, 5)], np.float32)
@@ -63,6 +63,10 @@ def remove_background(im, key):
     with np.errstate(divide="ignore", invalid="ignore"):
         unmixed = np.where(t > 0.05, (rgb - (1 - t) * color) / np.maximum(t, 0.05), rgb)
     rgb = np.clip(unmixed, 0, 255)
+    # pull the matte 2px inward: the cel-shade outline is thick and dark, so the
+    # key-tinted fringe goes away and the black line becomes the edge
+    am = Image.fromarray(alpha.astype(np.uint8), "L").filter(ImageFilter.MinFilter(5))
+    alpha = np.asarray(am.filter(ImageFilter.GaussianBlur(0.7))).astype(np.float32)
     out = np.dstack([rgb, alpha]).astype(np.uint8)
     return Image.fromarray(out, "RGBA")
 
