@@ -286,6 +286,11 @@
       overlay.style.display = "none";
     },
     preRun: [() => {
+      // Testing aid: ?args=--campaign=heir_2_the_throne+--campaign-difficulty=1
+      // appends command line options (space separated).
+      if (params.get("args")) {
+        Module.arguments.push(...params.get("args").split(" ").filter(Boolean));
+      }
       // The language picked on the page; the game uses it until another
       // one is chosen in its own preferences.
       const LOCALES = { en: "en_US", cs: "cs_CZ", pt_BR: "pt_BR" };
