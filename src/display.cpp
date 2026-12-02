@@ -2464,18 +2464,23 @@ public:
 		return instance;
 	}
 
-	bool enabled() const { return !cells_.empty(); }
+	bool enabled() const { return !shade_.empty(); }
 
-	const texture& at(const map_location& loc) const
+	void draw(const map_location& loc, const rect& dest) const
 	{
 		const int cx = ((loc.x % cols_) + cols_) % cols_;
 		const int cy = ((loc.y % rows_) + rows_) % rows_;
-		return cells_[cy * cols_ + cx];
+		draw::blit(shade_[cy * cols_ + cx], dest);
+		draw::blit(sun_[cy * cols_ + cx], dest);
 	}
 
-	SDL_BlendMode blend() const { return blend_; }
-
 private:
+	/**
+	 * Mid grey in the picture means no change. Darker parts multiply the
+	 * ground (SDL_BLENDMODE_MUL), lighter parts add warm light
+	 * (SDL_BLENDMODE_ADD). Both honour alpha and are only opaque on pixels the
+	 * hex's own ground always repaints, so redrawing a hex never stacks light.
+	 */
 	light_layer()
 	{
 		const std::string path = "/art/lightmap.png";
@@ -2486,45 +2491,55 @@ private:
 		if(!src) {
 			return;
 		}
-				const int hs = 72, step_x = 54;
+		const int hs = 72, step_x = 54;
 		cols_ = std::max(2, (src->w / step_x) & ~1); // even, so the column offset repeats
 		rows_ = std::max(1, src->h / hs);
 		const int period_w = cols_ * step_x, period_h = rows_ * hs;
-		blend_ = SDL_ComposeCustomBlendMode(SDL_BLENDFACTOR_DST_COLOR, SDL_BLENDFACTOR_SRC_COLOR, SDL_BLENDOPERATION_ADD,
-			SDL_BLENDFACTOR_ZERO, SDL_BLENDFACTOR_ONE, SDL_BLENDOPERATION_ADD);
 		const_surface_lock in(std::as_const(src));
 		for(int cy = 0; cy < rows_; ++cy) {
 			for(int cx = 0; cx < cols_; ++cx) {
-				surface cell(hs, hs);
+				surface shade(hs, hs), sun(hs, hs);
 				{
-					surface_lock out(cell);
+					surface_lock ms(shade), ma(sun);
 					const int ox = cx * step_x, oy = cy * hs + (cx % 2 ? hs / 2 : 0);
 					for(int y = 0; y < hs; ++y) {
 						for(int x = 0; x < hs; ++x) {
-							// hex: corners at (18,0) (54,0) (72,36) (54,72) (18,72) (0,36)
+							// hex: corners at (18,0) (54,0) (72,36) (54,72) (18,72) (0,36), one pixel inset
 							const int dx = x < 36 ? x : 71 - x;
 							const int dy = y < 36 ? y : 71 - y;
-							const bool inside = dx * 2 + dy >= 36;
-							uint32_t px = 0xFF808080;
+							const bool inside = dx * 2 + dy >= 38 && dy >= 1;
+							uint32_t s_px = 0x00FFFFFF, a_px = 0x00000000;
 							if(inside) {
 								const int sx = ((ox + x) % period_w) % src->w;
 								const int sy = ((oy + y) % period_h) % src->h;
-								px = in.pixels()[sy * (src->pitch / 4) + sx] | 0xFF000000;
+								const uint32_t p = in.pixels()[sy * (src->pitch / 4) + sx];
+								uint32_t out_s = 0xFF000000, out_a = 0xFF000000;
+								for(int c = 0; c < 3; ++c) {
+									const int v = (p >> (c * 8)) & 0xFF;
+									const int mul = std::min(255, v * 2);           // < 128 darkens
+									const int add = std::max(0, (v - 128) * 2);      // > 128 brightens
+									out_s |= uint32_t(mul) << (c * 8);
+									out_a |= uint32_t(std::min(255, add)) << (c * 8);
+								}
+								s_px = out_s;
+								a_px = out_a;
 							}
-							out.pixels()[y * (cell->pitch / 4) + x] = px;
+							ms.pixels()[y * (shade->pitch / 4) + x] = s_px;
+							ma.pixels()[y * (sun->pitch / 4) + x] = a_px;
 						}
 					}
 				}
-				texture t(cell, true);
-				t.set_blend_mode(blend_);
-				cells_.push_back(std::move(t));
+				texture ts(shade, true), ta(sun, true);
+				ts.set_blend_mode(SDL_BLENDMODE_MUL);
+				ta.set_blend_mode(SDL_BLENDMODE_ADD);
+				shade_.push_back(std::move(ts));
+				sun_.push_back(std::move(ta));
 			}
 		}
 	}
 
-	std::vector<texture> cells_;
+	std::vector<texture> shade_, sun_;
 	int cols_ = 0, rows_ = 0;
-	SDL_BlendMode blend_ = SDL_BLENDMODE_NONE;
 };
 } // namespace
 #endif
@@ -2550,7 +2565,7 @@ void display::draw_hex(const map_location& loc)
 			}
 #ifdef __EMSCRIPTEN__
 			if(on_map && light_layer::get().enabled()) {
-				draw::blit(light_layer::get().at(loc), dest);
+				light_layer::get().draw(loc, dest);
 			}
 #else
 			(void)on_map; (void)loc;
