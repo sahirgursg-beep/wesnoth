@@ -58,6 +58,11 @@
 
 #include <boost/algorithm/string/trim.hpp>
 
+#ifdef __EMSCRIPTEN__
+#include <SDL3_image/SDL_image.h>
+#include "filesystem.hpp"
+#endif
+
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -2440,6 +2445,90 @@ void display::draw_invalidated()
 	invalidated_hexes_ += invalidated_.size();
 }
 
+#ifdef __EMSCRIPTEN__
+namespace {
+/**
+ * Optional painted light layer for the browser build's new art: a tileable
+ * picture (/art/lightmap.png, mid grey = no change) laid over the ground so
+ * the map gets large sunlit and shaded areas. It is cut into one hex-shaped
+ * texture per position of a repeating block of hexes and drawn with an
+ * overlay-style blend (2 * src * dst); outside the hex the texture is neutral
+ * grey, so overlapping corners of neighbouring hexes are left unchanged.
+ */
+class light_layer
+{
+public:
+	static light_layer& get()
+	{
+		static light_layer instance;
+		return instance;
+	}
+
+	bool enabled() const { return !cells_.empty(); }
+
+	const texture& at(const map_location& loc) const
+	{
+		const int cx = ((loc.x % cols_) + cols_) % cols_;
+		const int cy = ((loc.y % rows_) + rows_) % rows_;
+		return cells_[cy * cols_ + cx];
+	}
+
+	SDL_BlendMode blend() const { return blend_; }
+
+private:
+	light_layer()
+	{
+		const std::string path = "/art/lightmap.png";
+		if(!filesystem::file_exists(path)) {
+			return;
+		}
+		surface src = IMG_Load(path.c_str());
+		if(!src) {
+			return;
+		}
+				const int hs = 72, step_x = 54;
+		cols_ = std::max(2, (src->w / step_x) & ~1); // even, so the column offset repeats
+		rows_ = std::max(1, src->h / hs);
+		const int period_w = cols_ * step_x, period_h = rows_ * hs;
+		blend_ = SDL_ComposeCustomBlendMode(SDL_BLENDFACTOR_DST_COLOR, SDL_BLENDFACTOR_SRC_COLOR, SDL_BLENDOPERATION_ADD,
+			SDL_BLENDFACTOR_ZERO, SDL_BLENDFACTOR_ONE, SDL_BLENDOPERATION_ADD);
+		const_surface_lock in(std::as_const(src));
+		for(int cy = 0; cy < rows_; ++cy) {
+			for(int cx = 0; cx < cols_; ++cx) {
+				surface cell(hs, hs);
+				{
+					surface_lock out(cell);
+					const int ox = cx * step_x, oy = cy * hs + (cx % 2 ? hs / 2 : 0);
+					for(int y = 0; y < hs; ++y) {
+						for(int x = 0; x < hs; ++x) {
+							// hex: corners at (18,0) (54,0) (72,36) (54,72) (18,72) (0,36)
+							const int dx = x < 36 ? x : 71 - x;
+							const int dy = y < 36 ? y : 71 - y;
+							const bool inside = dx * 2 + dy >= 36;
+							uint32_t px = 0xFF808080;
+							if(inside) {
+								const int sx = ((ox + x) % period_w) % src->w;
+								const int sy = ((oy + y) % period_h) % src->h;
+								px = in.pixels()[sy * (src->pitch / 4) + sx] | 0xFF000000;
+							}
+							out.pixels()[y * (cell->pitch / 4) + x] = px;
+						}
+					}
+				}
+				texture t(cell, true);
+				t.set_blend_mode(blend_);
+				cells_.push_back(std::move(t));
+			}
+		}
+	}
+
+	std::vector<texture> cells_;
+	int cols_ = 0, rows_ = 0;
+	SDL_BlendMode blend_ = SDL_BLENDMODE_NONE;
+};
+} // namespace
+#endif
+
 void display::draw_hex(const map_location& loc)
 {
 	const bool on_map = context().map().on_board(loc);
@@ -2455,10 +2544,17 @@ void display::draw_hex(const map_location& loc)
 		get_terrain_images(loc, tod.id, BACKGROUND); // updates terrain_image_vector_
 		num_images_bg = terrain_image_vector_.size();
 
-		drawing_buffer_add(drawing_layer::terrain_bg, loc, [images = std::exchange(terrain_image_vector_, {})](const rect& dest) {
+		drawing_buffer_add(drawing_layer::terrain_bg, loc, [images = std::exchange(terrain_image_vector_, {}), on_map, loc](const rect& dest) {
 			for(const texture& t : images) {
 				draw::blit(t, dest);
 			}
+#ifdef __EMSCRIPTEN__
+			if(on_map && light_layer::get().enabled()) {
+				draw::blit(light_layer::get().at(loc), dest);
+			}
+#else
+			(void)on_map; (void)loc;
+#endif
 		});
 
 		get_terrain_images(loc, tod.id, FOREGROUND); // updates terrain_image_vector_
