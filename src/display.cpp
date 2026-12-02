@@ -2464,82 +2464,32 @@ public:
 		return instance;
 	}
 
-	bool enabled() const { return !shade_.empty(); }
+	bool enabled() const { return src_ != nullptr; }
 
-	void draw(const map_location& loc, const rect& dest) const
+	/** Colour to multiply the hex's terrain pictures with (255 = unchanged). */
+	color_t at(const map_location& loc) const
 	{
-		const int cx = ((loc.x % cols_) + cols_) % cols_;
-		const int cy = ((loc.y % rows_) + rows_) % rows_;
-		draw::blit(shade_[cy * cols_ + cx], dest);
-		draw::blit(sun_[cy * cols_ + cx], dest);
+		// centre of the hex in map pixels at 72px hexes
+		const int px = loc.x * 54 + 36;
+		const int py = loc.y * 72 + (loc.x % 2 ? 72 : 36);
+		const int sx = ((px % src_->w) + src_->w) % src_->w;
+		const int sy = ((py % src_->h) + src_->h) % src_->h;
+		const_surface_lock in(std::as_const(src_));
+		const uint32_t p = in.pixels()[sy * (src_->pitch / 4) + sx];
+		return color_t((p >> 16) & 0xFF, (p >> 8) & 0xFF, p & 0xFF);
 	}
 
 private:
-	/**
-	 * Mid grey in the picture means no change. Darker parts multiply the
-	 * ground (SDL_BLENDMODE_MUL), lighter parts add warm light
-	 * (SDL_BLENDMODE_ADD). Both honour alpha and are only opaque on pixels the
-	 * hex's own ground always repaints, so redrawing a hex never stacks light.
-	 */
+	/** /art/lightmap.png holds the multiplier directly (white = full light). */
 	light_layer()
 	{
 		const std::string path = "/art/lightmap.png";
-		if(!filesystem::file_exists(path)) {
-			return;
-		}
-		surface src = IMG_Load(path.c_str());
-		if(!src) {
-			return;
-		}
-		const int hs = 72, step_x = 54;
-		cols_ = std::max(2, (src->w / step_x) & ~1); // even, so the column offset repeats
-		rows_ = std::max(1, src->h / hs);
-		const int period_w = cols_ * step_x, period_h = rows_ * hs;
-		const_surface_lock in(std::as_const(src));
-		for(int cy = 0; cy < rows_; ++cy) {
-			for(int cx = 0; cx < cols_; ++cx) {
-				surface shade(hs, hs), sun(hs, hs);
-				{
-					surface_lock ms(shade), ma(sun);
-					const int ox = cx * step_x, oy = cy * hs + (cx % 2 ? hs / 2 : 0);
-					for(int y = 0; y < hs; ++y) {
-						for(int x = 0; x < hs; ++x) {
-							// hex: corners at (18,0) (54,0) (72,36) (54,72) (18,72) (0,36), one pixel inset
-							const int dx = x < 36 ? x : 71 - x;
-							const int dy = y < 36 ? y : 71 - y;
-							const bool inside = dx * 2 + dy >= 38 && dy >= 1;
-							uint32_t s_px = 0x00FFFFFF, a_px = 0x00000000;
-							if(inside) {
-								const int sx = ((ox + x) % period_w) % src->w;
-								const int sy = ((oy + y) % period_h) % src->h;
-								const uint32_t p = in.pixels()[sy * (src->pitch / 4) + sx];
-								uint32_t out_s = 0xFF000000, out_a = 0xFF000000;
-								for(int c = 0; c < 3; ++c) {
-									const int v = (p >> (c * 8)) & 0xFF;
-									const int mul = std::min(255, v * 2);           // < 128 darkens
-									const int add = std::max(0, (v - 128) * 2);      // > 128 brightens
-									out_s |= uint32_t(mul) << (c * 8);
-									out_a |= uint32_t(std::min(255, add)) << (c * 8);
-								}
-								s_px = out_s;
-								a_px = out_a;
-							}
-							ms.pixels()[y * (shade->pitch / 4) + x] = s_px;
-							ma.pixels()[y * (sun->pitch / 4) + x] = a_px;
-						}
-					}
-				}
-				texture ts(shade, true), ta(sun, true);
-				ts.set_blend_mode(SDL_BLENDMODE_MUL);
-				ta.set_blend_mode(SDL_BLENDMODE_ADD);
-				shade_.push_back(std::move(ts));
-				sun_.push_back(std::move(ta));
-			}
+		if(filesystem::file_exists(path)) {
+			src_ = IMG_Load(path.c_str());
 		}
 	}
 
-	std::vector<texture> shade_, sun_;
-	int cols_ = 0, rows_ = 0;
+	surface src_;
 };
 } // namespace
 #endif
@@ -2559,25 +2509,29 @@ void display::draw_hex(const map_location& loc)
 		get_terrain_images(loc, tod.id, BACKGROUND); // updates terrain_image_vector_
 		num_images_bg = terrain_image_vector_.size();
 
-		drawing_buffer_add(drawing_layer::terrain_bg, loc, [images = std::exchange(terrain_image_vector_, {}), on_map, loc](const rect& dest) {
-			for(const texture& t : images) {
-				draw::blit(t, dest);
-			}
 #ifdef __EMSCRIPTEN__
-			if(on_map && light_layer::get().enabled()) {
-				light_layer::get().draw(loc, dest);
-			}
+		const color_t light = light_layer::get().enabled() ? light_layer::get().at(loc) : color_t(255, 255, 255);
 #else
-			(void)on_map; (void)loc;
+		const color_t light(255, 255, 255);
 #endif
+		drawing_buffer_add(drawing_layer::terrain_bg, loc, [images = std::exchange(terrain_image_vector_, {}), light](const rect& dest) {
+			for(const texture& t : images) {
+				texture lit = t;
+				lit.set_color_mod(light);
+				draw::blit(lit, dest);
+				lit.set_color_mod(255, 255, 255);
+			}
 		});
 
 		get_terrain_images(loc, tod.id, FOREGROUND); // updates terrain_image_vector_
 		num_images_fg = terrain_image_vector_.size();
 
-		drawing_buffer_add(drawing_layer::terrain_fg, loc, [images = std::exchange(terrain_image_vector_, {})](const rect& dest) {
+		drawing_buffer_add(drawing_layer::terrain_fg, loc, [images = std::exchange(terrain_image_vector_, {}), light](const rect& dest) {
 			for(const texture& t : images) {
-				draw::blit(t, dest);
+				texture lit = t;
+				lit.set_color_mod(light);
+				draw::blit(lit, dest);
+				lit.set_color_mod(255, 255, 255);
 			}
 		});
 
