@@ -200,6 +200,38 @@ for c in "${CAMPAIGNS[@]}"; do
 	stage "$pkg" "data/campaigns/$c"
 	rm -rf "$STAGE_DIR/$pkg/data/campaigns/$c/music"
 	for f in "${CAMPAIGN_CORE[@]}"; do rm -f "$STAGE_DIR/$pkg/$f"; done
+	# images this campaign borrows from another campaign's folder (on the
+	# desktop every campaign's binary path is always there; here only the
+	# campaign's own package is loaded)
+	python3 - "$REPO_DIR" "$c" "$STAGE_DIR/$pkg" <<'EOF2'
+import glob, os, re, shutil, sys
+repo, camp, dest = sys.argv[1:]
+os.chdir(repo)
+others = [d for d in os.listdir("data/campaigns") if os.path.isdir("data/campaigns/" + d) and d != camp]
+core = "data/core/images/"
+own = "data/campaigns/%s/images/" % camp
+pat = re.compile(r"([A-Za-z0-9_./-]+\.(?:png|webp|jpg))")
+found = set()
+for f in glob.glob("data/campaigns/%s/**/*.cfg" % camp, recursive=True) + glob.glob("data/campaigns/%s/**/*.lua" % camp, recursive=True):
+    for line in open(f, encoding="utf-8", errors="ignore"):
+        if line.lstrip().startswith("#"):
+            continue
+        for p in pat.findall(line):
+            p = p.split("~")[0]
+            if p.startswith("data/campaigns/"):
+                if not p.startswith("data/campaigns/%s/" % camp) and os.path.isfile(p):
+                    found.add(p)
+            elif not os.path.isfile(core + p) and not os.path.isfile(own + p):
+                for o in others:
+                    q = "data/campaigns/%s/images/%s" % (o, p)
+                    if os.path.isfile(q):
+                        found.add(q)
+                        break
+for p in sorted(found):
+    os.makedirs(os.path.join(dest, os.path.dirname(p)), exist_ok=True)
+    shutil.copy2(p, os.path.join(dest, p))
+    print("  borrowed:", p)
+EOF2
 	pack "$pkg"
 	id="$(python3 - "$REPO_DIR/data/campaigns/$c/_main.cfg" <<'EOF2'
 import re, sys

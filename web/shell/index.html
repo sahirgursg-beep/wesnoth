@@ -344,6 +344,16 @@
         const m = /([\w-]+)\.data$/.exec(String(id));
         if (m) { onPackageUnpacked(m[1]); }
       };
+      // A campaign package may carry a copy of an image it borrows from another
+      // campaign; if both get loaded, let the later copy replace the earlier.
+      const createDataFile = Module.FS_createDataFile;
+      Module.FS_createDataFile = (parent, name, ...rest) => {
+        try {
+          const path = (typeof parent === "string" ? parent : Module.FS.getPath(parent)) + "/" + name;
+          if (Module.FS.analyzePath(path).exists) { Module.FS.unlink(path); }
+        } catch (e) { /* fall through to the normal error */ }
+        return createDataFile(parent, name, ...rest);
+      };
       // Give the title screen a moment before the downloads compete with it.
       setTimeout(loadBackgroundPackages, 1500);
     },
