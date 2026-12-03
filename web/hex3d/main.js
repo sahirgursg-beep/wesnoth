@@ -119,7 +119,7 @@ view.appendChild(renderer.domElement);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, 0.5, 300);
 const center = hexCenter(W / 2 - 1, H / 2);
-const CAM0 = PAINTED ? { pos: new THREE.Vector3(center.x - 3, 19, center.z - 3.97), target: new THREE.Vector3(center.x - 3, 0, center.z - 4) } : { pos: new THREE.Vector3(center.x - 4, 21, center.z + 19), target: new THREE.Vector3(center.x - 1, 0, center.z + 0.5) };
+const CAM0 = PAINTED ? { pos: new THREE.Vector3(center.x - 3.5, 13.5, center.z - 3.97), target: new THREE.Vector3(center.x - 3.5, 0, center.z - 4) } : { pos: new THREE.Vector3(center.x - 4, 21, center.z + 19), target: new THREE.Vector3(center.x - 1, 0, center.z + 0.5) };
 camera.position.copy(CAM0.pos);
 
 const controls = new OrbitControls(camera, renderer.domElement);
@@ -127,7 +127,7 @@ controls.target.copy(CAM0.target);
 controls.enableDamping = true;
 controls.dampingFactor = 0.08;
 controls.screenSpacePanning = false;
-controls.minDistance = PAINTED ? 9 : 7;
+controls.minDistance = PAINTED ? 8 : 7;
 controls.maxDistance = 48;
 controls.minPolarAngle = PAINTED ? 0 : 0.25;
 controls.maxPolarAngle = PAINTED ? 0.001 : 1.15;
@@ -419,8 +419,8 @@ async function buildPainted() {
   }
   // cut-out pieces standing on the ground: leaned like the figures, so the depth
   // buffer sorts them and a unit can walk behind a tree or a house
-  const names = ["rpine1", "rpine2", "rpine3", "rvillage"];
-  for (const n of ["rring", "rkeep"]) for (let k = 0; k < 6; k++) names.push(n + "_" + k);
+  const names = ["rpine1", "rpine2", "rpine3", "hamlet", "donjon"];
+  for (const n of ["rring"]) for (let k = 0; k < 6; k++) names.push(n + "_" + k);
   const tl = new THREE.TextureLoader(), SP = {};
   await Promise.all(names.map(async n => { const t = await tl.loadAsync("./assets/painted/sprites/" + n + ".png"); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; SP[n] = { t, ar: t.image.width / t.image.height }; }));
   // every piece is a quad leaned to the painting's viewing angle. `zb` is where the piece
@@ -438,19 +438,20 @@ async function buildPainted() {
     const p = hexCenter(c, r), t = T[key(c, r)];
     if (t === "forest") {
       // a dense stand of conifers, like the forest of the reference picture
-      for (let i = 0; i < 9; i++) { const a = rand() * 6.28, d = Math.sqrt(rand()) * 0.95, k = rand(); stand(k < 0.45 ? "rpine1" : k < 0.75 ? "rpine2" : "rpine3", p.x + Math.cos(a) * d, p.z + Math.sin(a) * d * 0.9 * ZS, k < 0.45 ? 1.25 + rand() * 0.45 : 0.9 + rand() * 0.35); }
+      for (let i = 0; i < 12; i++) { const a = rand() * 6.28, d = Math.sqrt(rand()) * 0.98, k = rand(); stand(k < 0.45 ? "rpine1" : k < 0.75 ? "rpine2" : "rpine3", p.x + Math.cos(a) * d, p.z + Math.sin(a) * d * 0.9 * ZS, k < 0.45 ? 1.25 + rand() * 0.45 : 0.9 + rand() * 0.35); }
     }
-    else if (t === "village") stand("rvillage", p.x, p.z + 0.15, 1.25);
+    else if (t === "village") stand("hamlet", p.x, p.z + 0.05, 1.45);
     else if (isCastle(c, r)) {
       // Wesnoth castles: each hex is a walled yard; walls stand only on edges that face
       // open country, the keep is walled all round and higher.
-      const keep = t === "keep", n = keep ? "rkeep" : "rring", wW = 2 / 0.90 * (keep ? 1.04 : 1), wH = wW / SP[n + "_0"].ar * 1.35, zf = p.z + R * ZS + 0.1;
+      const keep = t === "keep", n = "rring", wW = 2 / 0.90, wH = wW / SP[n + "_0"].ar * 1.35, zf = p.z + R * ZS + 0.1;
       for (let k = 0; k < 6; k++) {
         const nb = neighbor(c, r, k), other = nb[0] >= 0 && nb[0] < W && nb[1] >= 0 && nb[1] < H ? T[key(nb[0], nb[1])] : "";
         if (!keep && (other === "castle" || other === "keep")) continue;
         const ez = p.z + Math.sin(k * Math.PI / 3) * R * 0.8 * ZS;
         stand(n + "_" + k, p.x, zf, wH, false, ez);
       }
+      if (keep) stand("donjon", p.x, p.z - 0.12, 2.5, false);
     }
   }
 }
@@ -505,7 +506,24 @@ const KEEP = {
   Mage: ["2H_Staff"],
 };
 const units = [];
+const USPRITE = { "Konrad": ["u_konrad", 1.15], "Delfador": ["u_delfador", 0.95], "Mızrakçı": ["u_spear", 0.95], "Okçu": ["u_archer", 0.95], "Ork Akıncı": ["u_orc", 0.95], "Haydut": ["u_bandit", 0.9], "Ork Savaşçı": ["u_orc2", 1.0] };
+// painted mode: common troops are small squads under a banner, heroes stand alone
+async function addSpriteUnit(type, c, r, side, name) {
+  const [file, h] = USPRITE[name];
+  const t = await new THREE.TextureLoader().loadAsync("./assets/painted/sprites/" + file + ".png"); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  const w = h * t.image.width / t.image.height, g = new THREE.PlaneGeometry(w, h); g.translate(0, h / 2, 0);
+  const m = new THREE.MeshBasicMaterial({ map: t, alphaTest: 0.5, side: THREE.DoubleSide }); paintMats.push(m);
+  const q = new THREE.Mesh(g, m); q.rotation.x = -0.95; q.position.set(0, 0.03, 0.18); q.castShadow = true; q.renderOrder = 2;
+  const holder = new THREE.Group(); holder.add(q); holder.userData.sprite = q; holder.userData.spin = new THREE.Group();
+  const ring = new THREE.Mesh(new THREE.RingGeometry(0.52, 0.57, 40), new THREE.MeshBasicMaterial({ color: side === 1 ? 0xd8392b : 0x2f6fe0, transparent: true, opacity: 0.55, depthWrite: false }));
+  ring.rotation.x = -Math.PI / 2; ring.scale.y = ZS; ring.position.y = 0.04; ring.renderOrder = 3; holder.add(ring);
+  const p = hexCenter(c, r); holder.position.set(p.x, 0, p.z); scene.add(holder);
+  const u = { type, name, side, c, r, holder, model: q, mixer: { update() {} }, clip: () => null, sprite: true, mp: 5, maxMp: 5, hp: 32, maxHp: 32, action: null };
+  units.push(u);
+  return u;
+}
 async function addUnit(type, c, r, side, name) {
+  if (PAINTED) return addSpriteUnit(type, c, r, side, name);
   const g = await load(type, type + ".glb");
   const model = SkeletonUtils.clone(g.scene);
   const keep = KEEP[type] || [];
@@ -539,6 +557,7 @@ async function addUnit(type, c, r, side, name) {
   return u;
 }
 function play(u, name, fade = 0.25) {
+  if (u.sprite) return;
   const cl = u.clip(name) || u.clip("Idle");
   const a = u.mixer.clipAction(cl);
   if (u.action === a) return;
@@ -594,7 +613,8 @@ function stepWalkers(dt) {
     const speed = 1 / (0.55 * MOVE_COST[T[key(...b)]] ** 0.6);
     w.t = Math.min(1, w.t + dt * speed);
     u.holder.position.lerpVectors(pa, pb, w.t);
-    u.holder.position.y += Math.sin(w.t * Math.PI) * 0.02;
+    u.holder.position.y += u.sprite ? Math.abs(Math.sin(w.t * Math.PI * 3)) * 0.05 : Math.sin(w.t * Math.PI) * 0.02;
+    if (u.sprite && Math.abs(pb.x - pa.x) > 0.01) u.holder.userData.sprite.scale.x = pb.x < pa.x ? -1 : 1;
     const yaw = Math.atan2(pb.x - pa.x, pb.z - pa.z);
     u.holder.userData.spin.rotation.y += (((yaw - u.holder.userData.spin.rotation.y + Math.PI * 3) % (Math.PI * 2)) - Math.PI) * Math.min(1, dt * 12);
     if (w.t >= 1) {
