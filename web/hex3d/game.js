@@ -116,6 +116,9 @@ const KINDS = {
   orc2: { file: "v_orc2", h: 0.95, name: "Ağır Piyade", mp: 4, hp: 44, melee: [11, 2], cost: 19, align: -1 },
   bandit: { file: "v_bandit", h: 1.05, name: "Haydutlar", mp: 5, hp: 32, melee: [5, 4], cost: 13, align: -1 },
 };
+// every squad advances as a whole: a new name and stronger arms at each level
+const RANKS = { konrad: ["Konrad", "Komutan Konrad", "Lord Konrad"], delfador: ["Delfador", "Başbüyücü Delfador"], spear: ["Mızrakçılar", "Kılıç Ustaları", "Kraliyet Muhafızları"], archer: ["Okçular", "Uzun Yaycılar", "Usta Yaycılar"],
+  elf: ["Elf Savaşçılar", "Elf Kahramanlar", "Elf Şampiyonlar"], elfbow: ["Elf Okçular", "Elf Korucular", "Elf Nişancılar"], orc: ["Akıncılar", "Savaşçılar", "Savaş Beyleri"], orc2: ["Ağır Piyade", "Şok Birliği", "Demir Yumruklar"], bandit: ["Haydutlar", "Eşkıyalar", "Soyguncu Beyleri"] };
 const texCache = {};
 const tex = f => texCache[f] || (texCache[f] = loader.loadAsync(SPR + f + ".png").then(t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }));
 const units = [];
@@ -143,8 +146,8 @@ async function addUnit(kind, c, r, side, opts = {}) {
   bar.add(bg, fg);
   holder.add(sh, ring, rip, body, bar);
   const p = hexCenter(c, r); holder.position.set(p.x, 0.04, p.z); scene.add(holder);
-  const hp = Math.round(k.hp * (opts.leader ? 1.3 : 1));
-  const u = { kind, name: (opts.leader ? "Komutan · " : "") + k.name, hero: !!k.hero, leader: !!opts.leader, side, c, r, holder, body, ring, rip, sh, fg, mp: k.mp, maxMp: k.mp, hp, maxHp: hp,
+  const hp = Math.round(k.hp * (opts.leader ? 1.2 : 1));
+  const u = { kind, rank: opts.rank, name: opts.name || (opts.leader ? "Komutan · " : "") + k.name, hero: !!k.hero, leader: !!opts.leader, side, c, r, holder, body, ring, rip, sh, fg, mp: k.mp, maxMp: k.mp, hp, maxHp: hp,
     melee: [...k.melee], ranged: k.ranged ? [...k.ranged] : null, align: k.align, level: 1, xp: 0, maxXp: 28, attacked: false, walk: null, home: [c, r] };
   units.push(u); return u;
 }
@@ -209,7 +212,7 @@ function moveTo(u, c, r, reach) {
 // ---------------------------------------------------------------- villages, gold, recruiting
 const owner = {};                                      // village hex -> side
 const flags = {};
-const gold = { 1: 100, 2: 120 };
+const gold = { 1: 100, 2: 60 };
 function arrive(u) {
   if (T(u.c, u.r) === "village" && owner[key(u.c, u.r)] !== u.side) {
     owner[key(u.c, u.r)] = u.side; u.mp = 0;
@@ -217,7 +220,10 @@ function arrive(u) {
     f.material.color.set(u.side === 1 ? 0xd8392b : 0x2f6fe0);
     if (u.side === 1) floatText(u, "Köy alındı", "#ffe9a8");
   }
-  if (u.kind === "konrad" && u.c === GOAL[0] && u.r === GOAL[1]) win();
+  if (u.hero && u.side === 1 && u.c <= 1) {
+    if (atEdge("konrad") && atEdge("delfador")) win();
+    else if (!warned) { warned = true; say(u.kind === "konrad" ? [["Konrad", "Acele et Delfador! Sensiz gitmiyorum."]] : [["Delfador", "Çabuk ol Konrad! Ya birlikte gideriz ya da hiç."]]); }
+  }
   updateHud();
 }
 const villagesOf = s => Object.values(owner).filter(v => v === s).length;
@@ -253,7 +259,7 @@ async function fight(a, d) {
   for (const [x, y] of [[a, d], [d, a]]) {
     if (x.hp <= 0) continue;
     x.xp += y.hp <= 0 ? 8 * y.level : y.level;
-    if (x.xp >= x.maxXp) { x.xp -= x.maxXp; x.maxXp = Math.round(x.maxXp * 1.6); x.level++; x.maxHp = Math.round(x.maxHp * 1.3); x.hp = x.maxHp; x.melee[0] += 2; if (x.ranged) x.ranged[0] += 2; floatText(x, "Seviye " + x.level + "!", "#ffe060"); }
+    if (x.xp >= x.maxXp) { x.xp -= x.maxXp; x.maxXp = Math.round(x.maxXp * 1.6); x.level++; x.maxHp = Math.round(x.maxHp * 1.3); x.hp = x.maxHp; x.melee[0] += 2; if (x.ranged) x.ranged[0] += 2; const rk = RANKS[x.rank || x.kind]; if (rk) x.name = (x.leader ? "Komutan · " : "") + rk[Math.min(x.level, rk.length) - 1]; floatText(x, x.name + " (seviye " + x.level + ")", "#ffe060"); }
   }
   for (const x of [a, d]) if (x.hp <= 0) { floatText(x, x.name + " dağıldı", "#ffb0a0"); const k = x.kind, s = x.side, l = x.leader; removeUnit(x); if (k === "konrad" || k === "delfador") lose(x.name); }
   updateHud();
@@ -261,8 +267,8 @@ async function fight(a, d) {
 
 // ---------------------------------------------------------------- selection and the player's turn
 const hint = document.getElementById("hint"), title = document.getElementById("title"), panel = document.getElementById("panel");
-let selected = null, reach = null, turn = 1, busy = false, over = false;
-const GOAL = (() => { let b = null, bd = 1e9; for (let r = 0; r < 6; r++) for (let c = 0; c < 8; c++) if (MOVE_COST[T(c, r)] === 1 && T(c, r) !== "keep" && T(c, r) !== "castle" && c + r < bd) { bd = c + r; b = [c, r]; } return b; })();
+let selected = null, reach = null, turn = 1, busy = false, over = false, warned = false;
+const atEdge = id => { const u = units.find(x => x.kind === id); return u && u.c <= 1; };
 function statLine(u) { return u.name + (u.level > 1 ? " (sv " + u.level + ")" : "") + " · can " + Math.max(0, u.hp) + "/" + u.maxHp + " · " + (u.ranged ? "ok/büyü " + u.ranged[0] + "×" + u.ranged[1] + ", " : "") + "yakın " + u.melee[0] + "×" + u.melee[1] + " · tecrübe " + u.xp + "/" + u.maxXp; }
 function describe(c, r) { const t = T(c, r); return t ? TNAME[t] + " (savunma %" + DEFENSE[t] + ")" : ""; }
 function updateHud() {
@@ -295,23 +301,23 @@ async function clickHex(c, r) {
     else if (reach.dist[key(c, r)] !== undefined) { busy = true; clearHi(); const s = selected; await moveTo(s, c, r, reach); busy = false; showMoves(s); return; }
   }
   selected = null; reach = null; clearHi(); updateHud();
-  hint.textContent = u ? statLine(u) + " · " + describe(c, r) : describe(c, r) + (c === GOAL[0] && r === GOAL[1] ? " · Konrad'ın ulaşması gereken yer" : "");
+  hint.textContent = u ? statLine(u) + " · " + describe(c, r) : describe(c, r) + (c <= 1 ? " · batı kenarı: kaçış yolu" : "");
 }
 
 // ---------------------------------------------------------------- the enemy's turn
 const hexDist = (a, b) => { const ax = a[0], az = a[1] - (a[0] - (a[0] & 1)) / 2, bx = b[0], bz = b[1] - (b[0] - (b[0] & 1)) / 2; return Math.max(Math.abs(ax - bx), Math.abs(az - bz), Math.abs(ax + az - bx - bz)); };
 async function enemyTurn() {
   busy = true; hint.textContent = "Düşman hamle yapıyor…";
-  gold[2] += 2 + villagesOf(2);
+  gold[2] += 1 + villagesOf(2);
   for (const u of units.filter(x => x.side === 2)) {
     if (over || !units.includes(u)) continue;
     const foes = units.filter(x => x.side === 1); if (!foes.length) break;
     const near = foes.reduce((a, b) => (hexDist([u.c, u.r], [a.c, a.r]) < hexDist([u.c, u.r], [b.c, b.r]) ? a : b));
     if (u.leader) {                                      // leaders hold their keep and raise troops
-      if (T(u.c, u.r) === "keep") { const kinds = ["orc", "bandit", "orc2"].filter(k => KINDS[k].cost <= gold[2]); if (kinds.length && units.filter(x => x.side === 2).length < 26) await recruit(u, kinds[Math.floor(Math.random() * kinds.length)]); }
+      if (T(u.c, u.r) === "keep") { const kinds = ["orc", "bandit", "orc2"].filter(k => KINDS[k].cost <= gold[2]); if (kinds.length && turn % 2 === 0 && units.filter(x => x.side === 2).length < 16) await recruit(u, kinds[Math.floor(Math.random() * kinds.length)]); }
       if (hexDist([u.c, u.r], [near.c, near.r]) > 1) continue;
     }
-    if (hexDist([u.c, u.r], [near.c, near.r]) > 14 && !u.leader && Math.random() < 0.5) continue;   // far-off troops gather slowly
+    if (hexDist([u.c, u.r], [near.c, near.r]) > 12 && !u.leader && Math.random() < 0.7) continue;   // far-off troops gather slowly
     reach = reachable(u);
     const tg = u.leader ? new Map([...targetsOf(u)].filter(([e, h]) => h[0] === u.c && h[1] === u.r)) : targetsOf(u);
     if (tg.size) { const e = [...tg.keys()].reduce((a, b) => (a.hp < b.hp ? a : b)); await moveTo(u, ...tg.get(e), reach); if (units.includes(e)) await fight(u, e); continue; }
@@ -329,13 +335,13 @@ async function enemyTurn() {
   if (!over) hint.textContent = turn + ". tur · " + tod()[0] + (tod()[1] < 0 ? " · gece: düşman güçlü, senin birliklerin zayıf" : tod()[1] > 0 ? " · gündüz: senin birliklerin güçlü" : "");
   if (turn > TURNS && !over) lose(null);
 }
-const TURNS = 40;
+const TURNS = 20;
 
 // ---------------------------------------------------------------- story
 const dlg = document.getElementById("dlg");
 function say(lines) { return new Promise(done => { let i = 0; const show = () => { if (i >= lines.length) { dlg.style.display = "none"; return done(); } dlg.innerHTML = "<b>" + lines[i][0] + "</b><br>" + lines[i][1] + "<i>dokun</i>"; dlg.style.display = "block"; i++; }; dlg.onclick = show; show(); }); }
-async function win() { if (over) return; over = true; await say([["Delfador", "Başardık Konrad. Orman arkamızda kaldı; Asheviere'in askerleri bizi burada izleyemez."], ["Zafer", "Konrad kuzeybatı yoluna ulaştı. İlk bölüm tamamlandı."]]); }
-async function lose(who) { if (over) return; over = true; await say([["Yenilgi", who ? who + " düştü. Tahtın varisi için umut kalmadı." : "Süre doldu; kuşatma çemberi kapandı."], ["", "Yeniden denemek için sayfayı yenile."]]); }
+async function win() { if (over) return; over = true; await say([["Delfador", "Gitme vakti Konrad! Haydi!"], ["Konrad", "Elbette haklısın Delfador. Peki buradaki dostlarımıza ne olacak?"], ["Delfador", "Elfler savaşacak. Belki üstün bile gelirler. Ama korkarım onlar için işler hiç iyi görünmüyor. Şimdi bunu konuşmayalım. İleri!"], ["Zafer", "Konrad ve Delfador batıya kaçtı. İlk bölüm tamamlandı."]]); }
+async function lose(who) { if (over) return; over = true; await say(who ? [["Yenilgi", who + " düştü."], ["", "Yeniden denemek için sayfayı yenile."]] : [["Asker", "Generalim, batı ormanını ele geçirdik ve elf yollarını tuttuk! Geri kalanlar birazdan burada olur."], ["Delfador", "Vaktimiz doldu! Artık kaçış yok..."], ["", "Yeniden denemek için sayfayı yenile."]]); }
 
 const ray = new THREE.Raycaster(), ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
 let down = null;
@@ -352,8 +358,8 @@ addEventListener("resize", () => { camera.aspect = innerWidth / innerHeight; cam
 
 // ---------------------------------------------------------------- frame
 const clock = new THREE.Clock();
-const goalMark = new THREE.Mesh(hiGeo, new THREE.MeshBasicMaterial({ color: 0x60d0ff, transparent: true, opacity: 0.35, depthTest: false }));
-{ const p = hexCenter(...GOAL); goalMark.position.set(p.x, 0.03, p.z); goalMark.renderOrder = 2; scene.add(goalMark); }
+const goalMat = new THREE.MeshBasicMaterial({ color: 0x60d0ff, transparent: true, opacity: 0.3, depthTest: false });
+for (let r = 0; r < NR; r++) for (let c = 0; c <= 1; c++) if (MOVE_COST[T(c, r)] < 3) { const m = new THREE.Mesh(hiGeo, goalMat), p = hexCenter(c, r); m.position.set(p.x, 0.03, p.z); m.renderOrder = 2; scene.add(m); }
 function frame() {
   const dt = Math.min(clock.getDelta(), 0.05), time = clock.elapsedTime;
   controls.update();
@@ -361,7 +367,7 @@ function frame() {
     const nx = cl(t.x, hw, WW - hw), nz = cl(t.z, hh, WH - hh); camera.position.x += nx - t.x; camera.position.z += nz - t.z; t.x = nx; t.z = nz; }
   updateTiles(); stepWalkers(dt); stepFx(dt);
   tint.lerp(new THREE.Color(tod()[2]), 0.05); for (const g of tiles.values()) if (g.children[0]) g.children[0].material.color.copy(tint);
-  goalMark.material.opacity = 0.25 + 0.15 * Math.sin(time * 3);
+  goalMat.opacity = 0.2 + 0.12 * Math.sin(time * 3);
   for (const v of U.upos.value) v.set(999, 0, 999, 0);
   let fi = 0;
   units.forEach((u, i) => {
@@ -380,16 +386,23 @@ function frame() {
 // ---------------------------------------------------------------- set up the first scenario
 const free = (c, r) => { for (const h of [[c, r], ...neighbors(c, r)]) if (T(...h) && !unitAt(...h) && MOVE_COST[T(...h)] < 3) return h; return [c, r]; };
 const st = M.starts;
-await addUnit("konrad", ...st[7], 1); await addUnit("delfador", ...free(st[7][0] + 1, st[7][1]), 1);
-await addUnit("spear", ...free(st[7][0] - 1, st[7][1] + 1), 1); await addUnit("archer", ...free(st[7][0] + 1, st[7][1] + 1), 1); await addUnit("spear", ...free(st[7][0], st[7][1] - 1), 1);
+await addUnit("konrad", ...free(16, 7), 1); await addUnit("delfador", ...free(17, 7), 1);
+// the Aethenwood elves hold their keep and fight beside you
+await addUnit("spear", ...st[7], 1, { name: "Ethiliel'in Elf Savaşçıları", rank: "elf" }); await addUnit("archer", ...free(st[7][0] + 1, st[7][1]), 1, { name: "Elf Okçular", rank: "elfbow" }); await addUnit("spear", ...free(st[7][0], st[7][1] - 1), 1, { name: "Elf Savaşçılar", rank: "elf" });
+await addUnit("archer", ...free(35, 16), 1, { name: "Galdrad'ın Elf Okçuları", rank: "elfbow" }); await addUnit("spear", ...free(36, 16), 1, { name: "Elf Savaşçılar", rank: "elf" });
 for (const [id, kind, kind2] of [[2, "orc2", "orc"], [3, "bandit", "orc"], [4, "orc2", "bandit"], [5, "bandit", "orc"], [6, "orc", "orc2"]]) { await addUnit(kind, ...st[id], 2, { leader: true }); await addUnit(kind2, ...free(st[id][0] + 1, st[id][1] + 1), 2); }
 lookAt(units[0].holder.position.x, units[0].holder.position.z);
 updateTiles(); updateHud();
-window.__dbg = { camera, controls, units, hexCenter, lookAt, tiles, M, clickHex, hiGroup, enemyTurn, gold, owner, GOAL, fight, recruit, state: () => ({ turn, busy, over }) };
+window.__dbg = { camera, controls, units, hexCenter, lookAt, tiles, M, clickHex, hiGroup, enemyTurn, gold, owner, fight, recruit, state: () => ({ turn, busy, over }) };
 window.__ready = true;
 { const l = document.getElementById("loading"); l.style.opacity = 0; setTimeout(() => l.remove(), 700); }
 frame();
-say([["Delfador", "Konrad, uyan! Asheviere'in orduları ormanı dört yandan sardı. Elfler onları oyalayacak ama burada kalamayız."],
-  ["Konrad", "Nereye gideceğiz?"],
-  ["Delfador", "Kuzeybatıya. Mavi ışıkla işaretli yola ulaşman gerek. Köyleri al, altın getirirler; iç kalede durursan birlik toplayabilirsin."],
-  ["Hedef", "Konrad'ı kuzeybatıdaki işaretli altıgene ulaştır. Konrad ya da Delfador düşerse kaybedersin. Süre: " + TURNS + " tur."]]);
+say([["Konrad", "Buradayım Delfador! Beni yine talim için çağırdığını sanmıştım ama ormandan duman yükseliyor. Neler oluyor?"],
+  ["Ethiliel", "Kraliçen Asheviere'den bela geldi çocuk! Gençliğin boyunca seni barındırdığımızı biliyor. Şimdi ateşli bir intikamla ve Aethenwood için karanlık bir çağın şafağıyla geliyor."],
+  ["Delfador", "Ben çoktan yaralandım. Korkarım doğrudan senin peşinde, Efendi Konrad!"],
+  ["Delfador", "Bizi neredeyse kuşattılar ama hâlâ batıya kaçabiliriz. Seni koruyacağım!"],
+  ["Konrad", "Peki ya elfler? Onlar bizim dostumuz! Savaşmalarına yardım etmeliyiz!"],
+  ["Galdrad", "Asheviere hepimizin düşmanı. İstilacılarla biz savaşacağız, ama sen kaçmalısın Konrad. Lord Kalenz senin güvenliğini emretti. Kaçman şart!"],
+  ["Delfador", "Galdrad haklı. Hayatını bu kadar kolay harcama, Majesteleri."],
+  ["Delfador", "Artık ardımıza bakamayız. Çabucak kaçmalıyız!"],
+  ["Hedef", "Konrad ve Delfador'u haritanın batı kenarına (mavi yanan altıgenler) ulaştır. İkisinden biri düşerse kaybedersin. Süre: " + TURNS + " tur."]]);
