@@ -400,9 +400,9 @@ async function buildPainted() {
       void main(){ vec2 p = vec2(vW.x, vW.z / ${ZS.toFixed(2)});
         vec3 c = mix(texture2D(g, p * 0.055).rgb, texture2D(g, p.yx * 0.031 + 0.37).rgb, 0.4);
         float l = texture2D(n, p * 0.017).r, m = texture2D(n, p * 0.045 + 0.5).r;
-        c *= 0.80 + 0.34 * smoothstep(0.2, 0.8, l);                      // broad sunlit and shaded reaches
+        c *= 0.82 + 0.42 * smoothstep(0.25, 0.8, l);                      // broad sunlit and shaded reaches
         c = mix(c, c * vec3(1.12, 1.03, 0.78), smoothstep(0.45, 0.9, m) * 0.3);   // warmer, drier patches
-        gl_FragColor = vec4(c * tint * 0.80, 1.0);${OUT}}` });
+        c *= vec3(0.98, 1.06, 0.86); gl_FragColor = vec4(c * tint * 0.97, 1.0);${OUT}}` });
   const ground = new THREE.Mesh(geo, paintMat);
   world.add(ground);
   groundMeshes.push(ground);
@@ -416,8 +416,8 @@ async function buildPainted() {
   // every hex gets its own slight tone, as on a painted board
   for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) {
     const p = hexCenter(c, r), v = rand(), t = T[key(c, r)];
-    const hm = new THREE.Mesh(hiGeo, new THREE.MeshBasicMaterial({ color: t === "forest" ? 0x0a1608 : v < 0.5 ? 0x000000 : 0xfff2c0, transparent: true, opacity: t === "forest" ? 0.38 : Math.abs(v - 0.5) * 0.10, depthWrite: false }));
-    hm.scale.setScalar(1.09); hm.position.set(p.x, 0.012, p.z); world.add(hm);
+    const hm = new THREE.Mesh(hiGeo, new THREE.MeshBasicMaterial({ color: t === "forest" ? 0x0a1608 : v < 0.5 ? 0x000000 : 0xfff2c0, transparent: true, opacity: t === "forest" ? 0.58 : Math.abs(v - 0.5) * 0.10, depthWrite: false }));
+    hm.scale.setScalar(t === "forest" ? 1.3 : 1.09); hm.position.set(p.x, 0.012, p.z); world.add(hm);
   }
   // rivers and roads are ribbons laid along the hex path, so they wind freely like the painted ones
   const ribbon = (path, width, y, mat) => {
@@ -436,11 +436,11 @@ async function buildPainted() {
     fragmentShader: `uniform sampler2D n, d; uniform vec3 tint; uniform float uTime; varying vec3 vW; varying vec2 vUv;
       void main(){ vec2 p = vec2(vW.x, vW.z / ${ZS.toFixed(2)}); float e = abs(vUv.x - 0.5) * 2.0; float wob = texture2D(n, p * 0.35).r - 0.5; ${frag} gl_FragColor = vec4(c * tint, a);${OUT}}` });
   // earthy banks first, then the water: blue-grey, with pale ripples drifting downstream
-  ribbon(RIVER, 0.78, 0.016, strip(`vec3 c = texture2D(d, p * 0.2).rgb * vec3(0.42, 0.36, 0.26); float a = (1.0 - smoothstep(0.62, 0.98, e + wob * 0.3)) * 0.95;`));
-  ribbon(RIVER, 0.56, 0.02, strip(`float f1 = texture2D(n, vec2(vUv.x * 0.9 + wob * 0.2, vUv.y * 0.35 - uTime * 0.05)).r, f2 = texture2D(n, vec2(vUv.x * 2.1, vUv.y * 0.8 - uTime * 0.09) + 0.4).r;
-      vec3 c = mix(vec3(0.07, 0.12, 0.14), vec3(0.19, 0.27, 0.29), smoothstep(0.3, 0.75, f1));
-      c += vec3(0.55, 0.62, 0.66) * smoothstep(0.56, 0.72, f2) * (0.45 + 0.9 * smoothstep(0.5, 0.95, e));
-      c *= 1.0 - 0.35 * smoothstep(0.75, 1.0, e); float a = 1.0 - smoothstep(0.86, 1.0, e + wob * 0.25);`));
+  ribbon(RIVER, 0.92, 0.016, strip(`vec3 c = texture2D(d, p * 0.2).rgb * vec3(0.34, 0.30, 0.20) * (0.6 + 0.6 * smoothstep(0.6, 1.0, e)); float a = (1.0 - smoothstep(0.66, 1.0, e + wob * 0.3)) * 0.95;`));
+  ribbon(RIVER, 0.68, 0.02, strip(`float f1 = texture2D(n, vec2(vUv.x * 0.9 + wob * 0.2, vUv.y * 0.35 - uTime * 0.05)).r, f2 = texture2D(n, vec2(vUv.x * 2.1, vUv.y * 0.8 - uTime * 0.09) + 0.4).r;
+      vec3 c = mix(vec3(0.09, 0.16, 0.20), vec3(0.26, 0.38, 0.44), smoothstep(0.3, 0.75, f1));
+      c += vec3(0.75, 0.82, 0.86) * smoothstep(0.54, 0.70, f2) * (0.55 + 1.0 * smoothstep(0.45, 0.95, e));
+      c *= 1.0 - 0.55 * smoothstep(0.80, 1.0, e); float a = 1.0 - smoothstep(0.86, 1.0, e + wob * 0.25);`));
   ribbon([[-2, 7], [-1, 7], [0, 7], ...ROAD], 0.3, 0.024, strip(`vec3 c = texture2D(d, p * 0.3).rgb * vec3(0.62, 0.52, 0.38); float a = (1.0 - smoothstep(0.35, 1.0, e + wob * 0.7)) * 0.6;`));
   // units and clouds still cast shadows onto the painting
   const shadow = new THREE.Mesh(geo, new THREE.ShadowMaterial({ opacity: 0.38, color: 0x2a1a08, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
@@ -508,7 +508,7 @@ function buildGrid() {
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-  gridGroup.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0xfff4d6, transparent: true, opacity: 0.13, depthWrite: false })));
+  gridGroup.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0xfff6dc, transparent: true, opacity: PAINTED ? 0.42 : 0.13, depthWrite: false })));
 }
 const hiGeo = (() => { const s = new THREE.Shape(hexShape.map(v => new THREE.Vector2(v.x * 0.92, -v.y * 0.92))); const g = new THREE.ShapeGeometry(s); g.rotateX(-Math.PI / 2); return g; })();
 const hiMats = {
@@ -546,7 +546,8 @@ async function addSpriteUnit(type, c, r, side, name) {
   const m = new THREE.MeshBasicMaterial({ map: t, alphaTest: 0.5, side: THREE.DoubleSide }); paintMats.push(m);
   const q = new THREE.Mesh(g, m); q.rotation.x = -0.95; q.position.set(0, 0.03, 0.3); q.castShadow = true; q.renderOrder = 2;
   const holder = new THREE.Group(); holder.add(q); holder.userData.sprite = q; holder.userData.spin = new THREE.Group();
-  const ring = new THREE.Mesh(new THREE.RingGeometry(0.66, 0.71, 48), new THREE.MeshBasicMaterial({ color: side === 1 ? 0xd8392b : 0x2f6fe0, transparent: true, opacity: 0.55, depthWrite: false }));
+  const ring = new THREE.Mesh(new THREE.RingGeometry(0.66, 0.71, 48), new THREE.MeshBasicMaterial({ color: side === 1 ? 0xd8392b : 0x2f6fe0, transparent: true, opacity: 0.0, depthWrite: false }));
+  holder.userData.ring = ring;
   ring.rotation.x = -Math.PI / 2; ring.scale.y = ZS; ring.position.y = 0.04; ring.renderOrder = 3; holder.add(ring);
   const p = hexCenter(c, r); holder.position.set(p.x, 0, p.z); scene.add(holder);
   const u = { type, name, side, c, r, holder, model: q, mixer: { update() {} }, clip: () => null, sprite: true, mp: 5, maxMp: 5, hp: 32, maxHp: 32, action: null };
@@ -749,7 +750,7 @@ const postMat = new THREE.ShaderMaterial({
       col = col / max(1.0 - col, 1e-3);           // back to linear HDR
       // warm grade: lift shadows toward umber, push saturation a little
       float l = dot(col, vec3(0.2126, 0.7152, 0.0722));
-      col = mix(vec3(l), col, ${PAINTED ? '0.78' : '1.12'});
+      col = mix(vec3(l), col, ${PAINTED ? '0.84' : '1.12'});
       col += vec3(0.010, 0.006, 0.0) * (1.0 - smoothstep(0.0, 0.25, l));
       // vignette
       vec2 d = vUv - 0.5; col *= 1.0 - dot(d, d) * ${PAINTED ? '1.5' : '0.55'};
@@ -785,7 +786,7 @@ function frame() {
   for (const u of units) u.mixer.update(dt);
   stepWalkers(dt);
   for (const cl of clouds) { cl.position.x += cl.userData.drift * dt; if (cl.position.x > center.x + 30) cl.position.x = center.x - 30; }
-  units.forEach((u, i) => { if (i < 12) canopyU.upos.value[i].copy(u.holder.position); });
+  units.forEach((u, i) => { if (i < 12) canopyU.upos.value[i].copy(u.holder.position); if (u.holder.userData.ring) u.holder.userData.ring.material.opacity = u === selected ? 0.8 : 0; });
   for (const o of occluders) {
     let hide = false;
     for (const u of units) { const px = u.holder.position.x, pz = u.holder.position.z; if (Math.abs(px - o.x) < o.w * 0.42 && pz < o.z - 0.05 && pz > o.z - o.d) { hide = true; break; } }
