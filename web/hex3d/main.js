@@ -111,7 +111,7 @@ renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = PAINTED ? THREE.NeutralToneMapping : THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = PAINTED ? 0.9 : 0.92;
+renderer.toneMappingExposure = PAINTED ? 1.38 : 0.92;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 view.appendChild(renderer.domElement);
 
@@ -400,7 +400,7 @@ async function buildPainted() {
       void main(){ vec2 p = vec2(vW.x, vW.z / ${ZS.toFixed(2)});
         vec3 c = mix(texture2D(g, p * 0.16).rgb, texture2D(g, p * 0.047 + 0.31).rgb, 0.45);
         float l = texture2D(n, p * 0.02).r, m = texture2D(n, p * 0.06 + 0.5).r;
-        c *= 0.80 + 0.36 * smoothstep(0.3, 0.7, l); c = mix(c, c * vec3(1.10, 1.02, 0.80), smoothstep(0.5, 0.75, m) * 0.5);
+        float cl = dot(c, vec3(0.3, 0.6, 0.1)); c *= pow(cl / 0.078, 0.6); c *= vec3(1.32, 1.36, 1.05); c *= 0.56 + 0.62 * smoothstep(0.2, 0.8, l); c = mix(c, c * vec3(1.10, 1.02, 0.80), smoothstep(0.5, 0.75, m) * 0.5);
         gl_FragColor = vec4(c * tint * 0.92, 1.0);${OUT}}` });
   const ground = new THREE.Mesh(geo, paintMat);
   world.add(ground);
@@ -408,7 +408,7 @@ async function buildPainted() {
   // every hex gets its own slight tone, as on a painted board
   for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) {
     const p = hexCenter(c, r), v = rand(), t = T[key(c, r)];
-    const hm = new THREE.Mesh(hiGeo, new THREE.MeshBasicMaterial({ color: t === "forest" ? 0x0a1608 : v < 0.5 ? 0x000000 : 0xfff2c0, transparent: true, opacity: t === "forest" ? 0.38 : Math.abs(v - 0.5) * 0.09, depthWrite: false }));
+    const hm = new THREE.Mesh(hiGeo, new THREE.MeshBasicMaterial({ color: t === "forest" ? 0x0a1608 : v < 0.5 ? 0x000000 : 0xfff2c0, transparent: true, opacity: t === "forest" ? 0.38 : Math.abs(v - 0.5) * 0.14, depthWrite: false }));
     hm.scale.setScalar(1.09); hm.position.set(p.x, 0.012, p.z); world.add(hm);
   }
   // rivers and roads are ribbons laid along the hex path, so they wind freely like the painted ones
@@ -430,7 +430,7 @@ async function buildPainted() {
   // earthy banks first, then the water: blue-grey, with pale ripples drifting downstream
   ribbon(RIVER, 0.78, 0.016, strip(`vec3 c = texture2D(d, p * 0.2).rgb * vec3(0.42, 0.36, 0.26); float a = (1.0 - smoothstep(0.62, 0.98, e + wob * 0.3)) * 0.95;`));
   ribbon(RIVER, 0.56, 0.02, strip(`float f1 = texture2D(n, vec2(vUv.x * 0.9 + wob * 0.2, vUv.y * 0.35 - uTime * 0.05)).r, f2 = texture2D(n, vec2(vUv.x * 2.1, vUv.y * 0.8 - uTime * 0.09) + 0.4).r;
-      vec3 c = mix(vec3(0.07, 0.13, 0.20), vec3(0.20, 0.33, 0.44), smoothstep(0.3, 0.75, f1));
+      vec3 c = mix(vec3(0.07, 0.12, 0.14), vec3(0.19, 0.27, 0.29), smoothstep(0.3, 0.75, f1));
       c += vec3(0.55, 0.62, 0.66) * smoothstep(0.56, 0.72, f2) * (0.45 + 0.9 * smoothstep(0.5, 0.95, e));
       c *= 1.0 - 0.35 * smoothstep(0.75, 1.0, e); float a = 1.0 - smoothstep(0.86, 1.0, e + wob * 0.25);`));
   ribbon([[-2, 7], [-1, 7], [0, 7], ...ROAD], 0.3, 0.024, strip(`vec3 c = texture2D(d, p * 0.3).rgb * vec3(0.62, 0.52, 0.38); float a = (1.0 - smoothstep(0.35, 1.0, e + wob * 0.7)) * 0.6;`));
@@ -741,10 +741,10 @@ const postMat = new THREE.ShaderMaterial({
       col = col / max(1.0 - col, 1e-3);           // back to linear HDR
       // warm grade: lift shadows toward umber, push saturation a little
       float l = dot(col, vec3(0.2126, 0.7152, 0.0722));
-      col = mix(vec3(l), col, ${PAINTED ? '0.94' : '1.12'});
+      col = mix(vec3(l), col, ${PAINTED ? '0.78' : '1.12'});
       col += vec3(0.010, 0.006, 0.0) * (1.0 - smoothstep(0.0, 0.25, l));
       // vignette
-      vec2 d = vUv - 0.5; col *= 1.0 - dot(d, d) * ${PAINTED ? '0.9' : '0.55'};
+      vec2 d = vUv - 0.5; col *= 1.0 - dot(d, d) * ${PAINTED ? '1.5' : '0.55'};
       gl_FragColor = vec4(col, 1.0);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
