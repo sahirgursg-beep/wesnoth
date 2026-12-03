@@ -76,6 +76,9 @@ const DECO = [[1, 4, "tree_single_A"], [2, 10, "tree_single_B"], [6, 10, "tree_s
 const PAINTED = new URLSearchParams(location.search).get("style") !== "kaykit";
 let PM = null, HM = null, paintMat = null;
 const paintMats = [], occluders = [], canopyMats = [], paintTints = [];
+let castLong = () => {};
+const shadowMats = new Map();
+const shadowMat = t => { if (!shadowMats.has(t)) shadowMats.set(t, new THREE.MeshBasicMaterial({ map: t, color: 0x0a0f05, transparent: true, opacity: 0.5, depthWrite: false, side: THREE.DoubleSide })); return shadowMats.get(t); };
 const canopyU = { upos: { value: Array.from({ length: 12 }, () => new THREE.Vector3(999, 0, 999)) } };
 const RELIEF = 0;     // flat: the painting already carries its own depth   // world units for the full height range
 if (PAINTED) {
@@ -407,7 +410,7 @@ async function buildPainted() {
   world.add(ground);
   groundMeshes.push(ground);
   const edgeTex = (() => { const cv = document.createElement("canvas"); cv.width = cv.height = 128; const x = cv.getContext("2d");
-    const gr = x.createRadialGradient(64, 64, 30, 64, 64, 66); gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(0.6, "rgba(0,0,0,0.03)"); gr.addColorStop(1, "rgba(0,0,0,0.22)");
+    const gr = x.createRadialGradient(64, 64, 4, 64, 64, 66); gr.addColorStop(0, "rgba(255,246,190,0.13)"); gr.addColorStop(0.45, "rgba(255,246,190,0.03)"); gr.addColorStop(0.62, "rgba(0,0,0,0.04)"); gr.addColorStop(1, "rgba(0,0,0,0.27)");
     x.beginPath(); for (let i = 0; i < 6; i++) { const a = Math.PI / 6 + i * Math.PI / 3, rr = R / 1.16 * 64; x.lineTo(64 + Math.cos(a) * rr, 64 + Math.sin(a) * rr); } x.closePath(); x.clip();
     x.fillStyle = gr; x.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(cv); })();
   const edgeGeo = new THREE.PlaneGeometry(2.32, 2.32 * ZS); edgeGeo.rotateX(-Math.PI / 2);
@@ -452,6 +455,13 @@ async function buildPainted() {
     cl.userData.drift = 0.25 + rand() * 0.25;
     clouds.push(cl);
   }
+  // long painted shadows: the piece's own silhouette laid on the ground, slanting away from the light
+  castLong = (t, x, z, w, h, parent = world) => {
+    const g = new THREE.BufferGeometry(), sx = h * 0.85, sz = h * 0.26;
+    g.setAttribute("position", new THREE.Float32BufferAttribute([-w / 2, 0, 0, w / 2, 0, 0, w / 2 + sx, 0, sz, -w / 2 + sx, 0, sz], 3));
+    g.setAttribute("uv", new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1], 2)); g.setIndex([0, 2, 1, 0, 3, 2]);
+    const q = new THREE.Mesh(g, shadowMat(t)); q.position.set(x, 0.026, z); q.renderOrder = 1; parent.add(q); return q;
+  };
   // cut-out pieces standing on the ground: leaned like the figures, so the depth
   // buffer sorts them and a unit can walk behind a tree or a house
   const names = ["rpine1", "rpine2", "rpine3", "vil1", "vil2", "vil3", "castle", "g_bridge", "crag1", "crag2", "crag3", "crag4", "bank1", "bank2"];
@@ -460,11 +470,12 @@ async function buildPainted() {
   // every piece is a quad leaned to the painting's viewing angle. `zb` is where the piece
   // really touches the ground: the quad is lowered so that line sits at ground level, which
   // leaves the picture where it is on screen but gives the depth buffer the right order.
-  const stand = (n, x, z, h, fade = true, zb = z) => {
+  const stand = (n, x, z, h, fade = true, zb = z, shade = true) => {
     const w = h * SP[n].ar, g = new THREE.PlaneGeometry(w, h); g.translate(0, h / 2, 0);
     const m = new THREE.MeshBasicMaterial({ map: SP[n].t, alphaTest: 0.5, side: THREE.DoubleSide }); paintMats.push(m);
-    const q = new THREE.Mesh(g, m); q.position.set(x, 0.02 - (z - zb) * 0.716 * 0.8, z); q.rotation.x = -0.95; q.castShadow = zb === z; world.add(q);
+    const q = new THREE.Mesh(g, m); q.position.set(x, 0.02 - (z - zb) * 0.716 * 0.8, z); q.rotation.x = -0.95; q.castShadow = false; world.add(q);
     if (fade) occluders.push({ q, m, x, z, w, d: h * 0.81 });
+    if (zb === z && shade) castLong(SP[n].t, x, z, w, h);
     return q;
   };
   // pieces that lie on the ground (bridge, bare earth) are flat decals: units walk over them
@@ -472,18 +483,23 @@ async function buildPainted() {
     const m = new THREE.MeshBasicMaterial({ map: SP[n].t, transparent: true, opacity: op, depthWrite: false }); paintMats.push(m);
     const q = new THREE.Mesh(g, m); q.position.set(x, 0.03, z); q.renderOrder = 1; world.add(q); };
   let vilN = 0;
+  const earthTex = (() => { const cv = document.createElement("canvas"); cv.width = cv.height = 128; const x = cv.getContext("2d");
+    const gr = x.createRadialGradient(64, 64, 10, 64, 64, 64); gr.addColorStop(0, "rgba(96,70,40,0.9)"); gr.addColorStop(0.5, "rgba(92,74,40,0.55)"); gr.addColorStop(1, "rgba(80,80,36,0)");
+    x.fillStyle = gr; x.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(cv); })();
+  const earthMat = new THREE.MeshBasicMaterial({ map: earthTex, transparent: true, depthWrite: false }); paintMats.push(earthMat);
+  const earth = (x, z, w) => { const g = new THREE.PlaneGeometry(w, w * ZS); g.rotateX(-Math.PI / 2); const q = new THREE.Mesh(g, earthMat); q.position.set(x, 0.022, z); q.renderOrder = 1; world.add(q); };
   const isCastle = (c, r) => { const t = T[key(c, r)]; return t === "castle" || t === "keep"; };
   for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) {
     const p = hexCenter(c, r), t = T[key(c, r)];
     if (t === "forest") {
       // a dense stand of conifers, like the forest of the reference picture
-      for (let i = 0; i < 13; i++) { const a = rand() * 6.28, d = Math.sqrt(rand()) * 1.05, k = rand(); stand(k < 0.5 ? "rpine1" : k < 0.75 ? "rpine2" : "rpine3", p.x + Math.cos(a) * d, p.z + Math.sin(a) * d * ZS, k < 0.5 ? 1.5 + rand() * 0.6 : 1.1 + rand() * 0.4); }
+      for (let i = 0; i < 13; i++) { const a = rand() * 6.28, d = Math.sqrt(rand()) * 1.05, k = rand(); stand(k < 0.5 ? "rpine1" : k < 0.75 ? "rpine2" : "rpine3", p.x + Math.cos(a) * d, p.z + Math.sin(a) * d * ZS, k < 0.5 ? 1.5 + rand() * 0.6 : 1.1 + rand() * 0.4, true, undefined, i < 4); }
     }
-    else if (t === "village") stand("vil" + (1 + (vilN++ % 3)), p.x, p.z + 0.5, 1.5);
+    else if (t === "village") { earth(p.x, p.z, 2.5); stand("vil" + (1 + (vilN++ % 3)), p.x, p.z + 0.5, 1.5); }
     else if (t === "river") { for (const sd of [-1, 1]) if (rand() < 0.75) { const rk = rand() < 0.5; stand(rk ? "bank1" : "bank2", p.x + sd * (0.72 + rand() * 0.2), p.z + (rand() - 0.5) * 0.8, rk ? 0.32 + rand() * 0.15 : 0.5 + rand() * 0.2, false); } }
     else if (t === "mountain") { const k = rand(); if (k < 0.45) stand("crag3", p.x + (rand() - 0.5) * 0.3, p.z + 0.6, 3.6 + rand() * 1.2); else if (k < 0.8) stand("crag4", p.x, p.z + 0.6, 2.2 + rand() * 0.5); else { stand("crag1", p.x - 0.3, p.z + 0.4, 2.4); stand("crag2", p.x + 0.4, p.z + 0.65, 1.1); } }
     else if (t === "bridge") flat("g_bridge", p.x, p.z + 0.1, 2.3, 1);
-    else if (isCastle(c, r)) stand("castle", p.x, p.z + 0.62, 2.35);
+    else if (isCastle(c, r)) { earth(p.x, p.z + 0.1, 3.2); stand("castle", p.x, p.z + 0.62, 2.35); }
   }
 }
 
@@ -540,12 +556,12 @@ const units = [];
 const USPRITE = { "Konrad": ["v_konrad", 1.4], "Delfador": ["v_delfador", 1.3], "Mızrakçı": ["v_spear", 1.3], "Okçu": ["v_archer", 1.15], "Ork Akıncı": ["v_orc", 1.1], "Haydut": ["v_bandit", 1.15], "Ork Savaşçı": ["v_orc2", 1.05] };
 // painted mode: common troops are small squads under a banner, heroes stand alone
 async function addSpriteUnit(type, c, r, side, name) {
-  const [file, h] = USPRITE[name];
+  const [file, h0] = USPRITE[name], h = h0 * 1.15;
   const t = await new THREE.TextureLoader().loadAsync("./assets/painted/sprites/" + file + ".png"); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   const w = h * t.image.width / t.image.height, g = new THREE.PlaneGeometry(w, h); g.translate(0, h / 2, 0);
   const m = new THREE.MeshBasicMaterial({ map: t, alphaTest: 0.5, side: THREE.DoubleSide }); paintMats.push(m);
-  const q = new THREE.Mesh(g, m); q.rotation.x = -0.95; q.position.set(0, 0.03, 0.3); q.castShadow = true; q.renderOrder = 2;
-  const holder = new THREE.Group(); holder.add(q); holder.userData.sprite = q; holder.userData.spin = new THREE.Group();
+  const q = new THREE.Mesh(g, m); q.rotation.x = -0.95; q.position.set(0, 0.03, 0.3); q.castShadow = false; q.renderOrder = 2;
+  const holder = new THREE.Group(); holder.add(q); holder.userData.sprite = q; castLong(t, 0, 0.3, w, h, holder); holder.userData.spin = new THREE.Group();
   const ring = new THREE.Mesh(new THREE.RingGeometry(0.66, 0.71, 48), new THREE.MeshBasicMaterial({ color: side === 1 ? 0xd8392b : 0x2f6fe0, transparent: true, opacity: 0.0, depthWrite: false }));
   holder.userData.ring = ring;
   ring.rotation.x = -Math.PI / 2; ring.scale.y = ZS; ring.position.y = 0.04; ring.renderOrder = 3; holder.add(ring);
@@ -753,6 +769,7 @@ const postMat = new THREE.ShaderMaterial({
       col = mix(vec3(l), col, ${PAINTED ? '0.84' : '1.12'});
       col += vec3(0.010, 0.006, 0.0) * (1.0 - smoothstep(0.0, 0.25, l));
       // vignette
+      ${PAINTED ? 'float lg = (vUv.x + 1.0 - vUv.y) * 0.5; col *= mix(vec3(1.13, 1.09, 0.98), vec3(0.82, 0.86, 0.92), smoothstep(0.1, 0.95, lg));' : ''}
       vec2 d = vUv - 0.5; col *= 1.0 - dot(d, d) * ${PAINTED ? '1.5' : '0.55'};
       gl_FragColor = vec4(col, 1.0);
       #include <tonemapping_fragment>
