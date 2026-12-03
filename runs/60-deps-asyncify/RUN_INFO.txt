@@ -1,0 +1,4 @@
+run: 60
+name: deps-asyncify
+commit: 5d11ffefb74d2148b6e53048af97483f24013593
+date: 2026-12-03T07:45:31Z
