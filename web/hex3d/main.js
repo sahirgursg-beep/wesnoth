@@ -400,6 +400,23 @@ async function buildPainted() {
   for (let i = 0; i < pos.count; i++) { const x = pos.getX(i) + PM.cx, z = pos.getZ(i) + PM.cz; pos.setXYZ(i, x, 0, z); uv.setXY(i, (x - PM.cx) / PM.PW + 0.5, 1 - ((z - PM.cz) / PM.PH + 0.5)); }
   paintMat = new THREE.MeshBasicMaterial({ map: t }); paintMats.push(paintMat);
   const ground = new THREE.Mesh(geo, paintMat); world.add(ground); groundMeshes.push(ground);
+  // front layer: the painting's own trees and front walls, drawn again over the lower part of any
+  // unit standing among them, so a squad is seen inside the forest or behind the parapet
+  const ft = await new THREE.TextureLoader().loadAsync("./assets/painted/scene1_front.png"); ft.colorSpace = THREE.SRGBColorSpace; ft.anisotropy = 4;
+  const fg = new THREE.PlaneGeometry(PM.PW, PM.PH); fg.rotateX(-Math.PI / 2); fg.translate(PM.cx, 0, PM.cz);
+  const fm = new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false,
+    uniforms: { map: { value: ft }, tint: { value: new THREE.Color(0xffffff) }, upos: canopyU.upos },
+    vertexShader: "varying vec2 vUv; varying vec3 vW; void main(){ vUv = uv; vW = (modelMatrix * vec4(position,1.0)).xyz; gl_Position = projectionMatrix * viewMatrix * vec4(vW,1.0); }",
+    fragmentShader: `uniform sampler2D map; uniform vec3 tint; uniform vec3 upos[12]; varying vec2 vUv; varying vec3 vW;
+      void main(){ vec4 c = texture2D(map, vUv); float k = 0.0;
+        for (int i = 0; i < 12; i++) { vec2 d = vW.xz - upos[i].xz; k = max(k, (1.0 - smoothstep(0.75, 1.0, abs(d.x))) * smoothstep(-0.22, 0.02, d.y) * (1.0 - smoothstep(0.5, 0.8, d.y))); }
+        float a = c.a * k; if (a < 0.01) discard;
+        gl_FragColor = vec4(c.rgb * tint, a);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }` });
+  canopyMats.push(fm);
+  const front = new THREE.Mesh(fg, fm); front.renderOrder = 6; front.position.y = 0.05; world.add(front);
   // units throw a long soft shadow in the direction the painting is lit from
   castLong = (tx, x, z, w, h, parent = world) => {
     const g = new THREE.BufferGeometry(), sx = h * 0.7, sz = h * 0.22;
@@ -466,7 +483,9 @@ async function addSpriteUnit(type, c, r, side, name) {
   const w = h * t.image.width / t.image.height, g = new THREE.PlaneGeometry(w, h); g.translate(0, h / 2, 0);
   const m = new THREE.MeshBasicMaterial({ map: t, alphaTest: 0.5, side: THREE.DoubleSide }); paintMats.push(m);
   const q = new THREE.Mesh(g, m); q.rotation.x = -0.95; q.position.set(0, 0.03, 0.3); q.castShadow = false; q.renderOrder = 2;
-  const holder = new THREE.Group(); holder.add(q); holder.userData.sprite = q; castLong(t, 0, 0.3, w, h, holder); holder.userData.spin = new THREE.Group();
+  const rip = new THREE.Mesh(new THREE.RingGeometry(0.5, 0.56, 40), new THREE.MeshBasicMaterial({ color: 0xe8f4f8, transparent: true, opacity: 0, depthWrite: false }));
+  rip.rotation.x = -Math.PI / 2; rip.scale.y = ZS; rip.position.set(0, 0.03, 0.12); rip.renderOrder = 1;
+  const holder = new THREE.Group(); holder.add(q); holder.add(rip); holder.userData.rip = rip; holder.userData.sprite = q; castLong(t, 0, 0.3, w, h, holder); holder.userData.spin = new THREE.Group();
   const ring = new THREE.Mesh(new THREE.RingGeometry(0.66, 0.71, 48), new THREE.MeshBasicMaterial({ color: side === 1 ? 0xd8392b : 0x2f6fe0, transparent: true, opacity: 0.0, depthWrite: false }));
   holder.userData.ring = ring;
   ring.rotation.x = -Math.PI / 2; ring.scale.y = ZS; ring.position.y = 0.04; ring.renderOrder = 3; holder.add(ring);
@@ -713,7 +732,10 @@ function frame() {
   for (const u of units) u.mixer.update(dt);
   stepWalkers(dt);
   for (const cl of clouds) { cl.position.x += cl.userData.drift * dt; if (cl.position.x > center.x + 30) cl.position.x = center.x - 30; }
-  units.forEach((u, i) => { if (i < 12) canopyU.upos.value[i].copy(u.holder.position); if (u.holder.userData.ring) u.holder.userData.ring.material.opacity = u === selected ? 0.8 : 0; });
+  units.forEach((u, i) => { if (i < 12) canopyU.upos.value[i].copy(u.holder.position); if (u.holder.userData.ring) u.holder.userData.ring.material.opacity = u === selected ? 0.8 : 0;
+    if (u.sprite) { const hx = worldToHex(u.holder.position.x, u.holder.position.z), wet = T[key(hx[0], hx[1])] === "river", q = u.holder.userData.sprite, rp = u.holder.userData.rip;
+      q.position.y += ((wet ? -0.2 : 0.03) - q.position.y) * 0.15;                       // wading: legs under the water line
+      const ph = (shared.uTime.value * 0.6 + i * 0.37) % 1; rp.scale.set(0.7 + ph * 0.9, (0.7 + ph * 0.9) * ZS, 1); rp.material.opacity = wet ? (1 - ph) * 0.4 : 0; } });
   for (const o of occluders) {
     let hide = false;
     for (const u of units) { const px = u.holder.position.x, pz = u.holder.position.z; if (Math.abs(px - o.x) < o.w * 0.42 && pz < o.z - 0.05 && pz > o.z - o.d) { hide = true; break; } }
@@ -728,7 +750,7 @@ function frame() {
     await buildWorld();
     buildGrid();
     await Promise.all([
-      ...(PAINTED ? [addUnit("", 3, 2, 1, "Konrad"), addUnit("", 2, 2, 1, "Mızrakçı"), addUnit("", 3, 3, 1, "Delfador"), addUnit("", 2, 1, 1, "Okçu"), addUnit("", 2, 7, 2, "Ork Akıncı"), addUnit("", 3, 6, 2, "Haydut"), addUnit("", 0, 6, 2, "Ork Savaşçı")] : [
+      ...(PAINTED ? [addUnit("", 4, 2, 1, "Konrad"), addUnit("", 1, 2, 1, "Mızrakçı"), addUnit("", 3, 3, 1, "Delfador"), addUnit("", 4, 4, 1, "Okçu"), addUnit("", 2, 7, 2, "Ork Akıncı"), addUnit("", 3, 6, 2, "Haydut"), addUnit("", 0, 6, 2, "Ork Savaşçı")] : [
       addUnit("Knight", 10, 3, 1, "Konrad"), addUnit("Knight", 9, 4, 1, "Mızrakçı"), addUnit("Mage", 10, 4, 1, "Delfador"), addUnit("Rogue_Hooded", 6, 3, 1, "Okçu"),
       addUnit("Barbarian", 6, 11, 2, "Ork Akıncı"), addUnit("Rogue_Hooded", 7, 10, 2, "Haydut"), addUnit("Barbarian", 12, 9, 2, "Ork Savaşçı")]),
     ]);
