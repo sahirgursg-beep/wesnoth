@@ -1,0 +1,4 @@
+3D models: KayKit Medieval Hexagon Pack 1.0 and KayKit Adventurers Character Pack 1.0
+by Kay Lousberg (www.kaylousberg.com), Creative Commons Zero (CC0).
+three.js r170 (MIT), https://threejs.org
+Painted grass texture: generated for this project.

@@ -333,3 +333,8 @@ touch "$SITE_DIR/.nojekyll"
 echo "== site"
 du -ah "$SITE_DIR" | sort -h | tail -20
 du -sh "$SITE_DIR"
+# 3D prototype (web/hex3d) is a static page served beside the game
+if [ -d "$REPO_DIR/web/hex3d" ]; then
+	cp -r "$REPO_DIR/web/hex3d" "$SITE_DIR/hex3d"
+	rm -f "$SITE_DIR/hex3d/shot.py"
+fi
