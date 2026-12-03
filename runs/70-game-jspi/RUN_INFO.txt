@@ -1,0 +1,4 @@
+run: 70
+name: game-jspi
+commit: fa0d30f9bf25c55c98f4a567f6f4be149a003754
+date: 2026-12-03T10:24:37Z
