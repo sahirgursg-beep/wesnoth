@@ -67,6 +67,34 @@ for (const [c, r] of [[14, 0], [14, 1], [14, 2]]) { set(c, r, "mountain"); ELEV[
 // a few lone trees and rocks on the meadow
 const DECO = [[1, 4, "tree_single_A"], [2, 10, "tree_single_B"], [6, 10, "tree_single_A"], [9, 1, "tree_single_B"], [7, 2, "rock_single_A"], [1, 11, "rock_single_C"], [6, 4, "tree_single_B"]];
 
+// ---------------------------------------------------------------- painted map mode
+// Default look: a hand-painted map (Midjourney) draped over a relief built from it.
+// ?style=kaykit shows the earlier modelled tiles instead.
+const PAINTED = new URLSearchParams(location.search).get("style") !== "kaykit";
+let PM = null, HM = null, paintMat = null;
+const RELIEF = 2.4;   // world units for the full height range
+if (PAINTED) {
+  PM = await (await fetch("./assets/painted/terrain.json")).json();
+  Object.assign(T, PM.T);
+  const img = new Image(); img.src = "./assets/painted/height.png"; await img.decode();
+  const cv = document.createElement("canvas"); cv.width = img.width; cv.height = img.height;
+  const cx2 = cv.getContext("2d"); cx2.drawImage(img, 0, 0);
+  HM = { w: img.width, h: img.height, d: cx2.getImageData(0, 0, img.width, img.height).data };
+  for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) { const p = hexCenter(c, r); ELEV[key(c, r)] = Math.max(0, heightAt(p.x, p.z)); }
+  DECO.length = 0;
+}
+function heightAt(x, z) {
+  if (!HM) return 0;
+  // mirrored outside the painting so the world continues seamlessly
+  let u = (x - PM.cx) / PM.PW + 0.5, v = (z - PM.cz) / PM.PH + 0.5;
+  const mir = t => { t = Math.abs(t) % 2; return t > 1 ? 2 - t : t; };
+  u = mir(u) * (HM.w - 1); v = mir(v) * (HM.h - 1);
+  const x0 = Math.floor(u), y0 = Math.floor(v), x1 = Math.min(x0 + 1, HM.w - 1), y1 = Math.min(y0 + 1, HM.h - 1), fx = u - x0, fy = v - y0;
+  const g = (xx, yy) => HM.d[(yy * HM.w + xx) * 4] / 255;
+  const val = (g(x0, y0) * (1 - fx) + g(x1, y0) * fx) * (1 - fy) + (g(x0, y1) * (1 - fx) + g(x1, y1) * fx) * fy;
+  return (val * PM.hRange + PM.hMin) * RELIEF / 2.0;
+}
+
 const MOVE_COST = { grass: 1, road: 1, bridge: 1, village: 1, castle: 1, hill: 2, forest: 2, river: 3, mountain: 3 };
 const DEFENSE = { grass: 40, road: 40, bridge: 40, village: 60, castle: 60, hill: 50, forest: 50, river: 20, mountain: 60 };
 const TNAME = { grass: "Çayır", road: "Yol", bridge: "Köprü", village: "Köy", castle: "Kale", hill: "Tepe", forest: "Orman", river: "Sığ su", mountain: "Dağ" };
@@ -78,8 +106,8 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 0.92;
+renderer.toneMapping = PAINTED ? THREE.NeutralToneMapping : THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = PAINTED ? 1.0 : 0.92;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 view.appendChild(renderer.domElement);
 
@@ -94,10 +122,10 @@ controls.target.copy(CAM0.target);
 controls.enableDamping = true;
 controls.dampingFactor = 0.08;
 controls.screenSpacePanning = false;
-controls.minDistance = 7;
+controls.minDistance = PAINTED ? 11 : 7;
 controls.maxDistance = 48;
 controls.minPolarAngle = 0.25;
-controls.maxPolarAngle = 1.15;
+controls.maxPolarAngle = PAINTED ? 0.95 : 1.15;
 controls.mouseButtons = { LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE };
 controls.touches = { ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_ROTATE };
 controls.update();
@@ -143,12 +171,13 @@ function updateEnv() {
   scene.environment = pmrem.fromScene(s2, 0.02).texture;
 }
 
-const TOD = [
-  { name: "Sabah", sun: 0xffcf98, si: 2.6, dir: [-25, 14, -6], sky: 0xbfd3e6, ground: 0x5b4a30, hi: 0.55, top: 0x6f9bd0, horizon: 0xf2dcc0, glow: 0xffc890, fog: 0xe6d6c0, env: 0.35 },
-  { name: "Öğleden sonra", sun: 0xffdca8, si: 3.0, dir: [-20, 24, 14], sky: 0xd6e4f0, ground: 0x6a5530, hi: 0.5, top: 0x5e8fd0, horizon: 0xf4e2c4, glow: 0xffd9a0, fog: 0xeadcc4, env: 0.4 },
-  { name: "Akşam", sun: 0xff9850, si: 3.0, dir: [24, 9, 8], sky: 0xffb98a, ground: 0x3d2a24, hi: 0.62, top: 0x5a6aa0, horizon: 0xffb27a, glow: 0xff8a40, fog: 0xe8a880, env: 0.3 },
-  { name: "Gece", sun: 0x9db8ff, si: 0.8, dir: [10, 26, -14], sky: 0x2a3a66, ground: 0x0f1220, hi: 0.4, top: 0x0a1028, horizon: 0x24345c, glow: 0x5070b0, fog: 0x1a2440, env: 0.2 },
+const TOD0 = [
+  { name: "Sabah", sun: 0xffcf98, si: 2.6, dir: [-25, 14, -6], sky: 0xbfd3e6, ground: 0x5b4a30, hi: 0.55, top: 0x6f9bd0, horizon: 0xf2dcc0, glow: 0xffc890, fog: 0xe6d6c0, env: 0.35, paint: 0xfff0e0 },
+  { name: "Öğleden sonra", sun: 0xffdca8, si: 3.0, dir: [-20, 24, 14], sky: 0xd6e4f0, ground: 0x6a5530, hi: 0.5, top: 0x5e8fd0, horizon: 0xf4e2c4, glow: 0xffd9a0, fog: 0xeadcc4, env: 0.4, paint: 0xffffff },
+  { name: "Akşam", sun: 0xff9850, si: 3.0, dir: [24, 9, 8], sky: 0xffb98a, ground: 0x3d2a24, hi: 0.62, top: 0x5a6aa0, horizon: 0xffb27a, glow: 0xff8a40, fog: 0xe8a880, env: 0.3, paint: 0xffd2b4 },
+  { name: "Gece", sun: 0x9db8ff, si: 0.8, dir: [10, 26, -14], sky: 0x2a3a66, ground: 0x0f1220, hi: 0.4, top: 0x0a1028, horizon: 0x24345c, glow: 0x5070b0, fog: 0x1a2440, env: 0.2, paint: 0x5a6a9a },
 ];
+const TOD = TOD0.map(t => PAINTED && t.name === "Öğleden sonra" ? { ...t, dir: [-24, 16, -10] } : t);
 let todIndex = 1;
 function applyTod(i) {
   const t = TOD[i];
@@ -160,6 +189,7 @@ function applyTod(i) {
   scene.fog = new THREE.Fog(t.fog, 30, 130);
   scene.environmentIntensity = t.env;
   updateEnv();
+  if (paintMat) paintMat.color.set(t.paint || 0xffffff);
   document.getElementById("tod").textContent = "Işık: " + t.name;
 }
 applyTod(todIndex);
@@ -294,6 +324,7 @@ function pathDirs(path, c, r) {
 
 const groundMeshes = [];
 async function buildWorld() {
+  if (PAINTED) return buildPainted();
   const jobs = [];
   for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) {
     const k = key(c, r), t = T[k], p = hexCenter(c, r), y = ELEV[k];
@@ -348,6 +379,38 @@ async function buildWorld() {
   }
 }
 const clouds = [];
+async function buildPainted() {
+  const tex = await new THREE.TextureLoader().loadAsync("./assets/painted/map.jpg");
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = tex.wrapT = THREE.MirroredRepeatWrapping;
+  tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  const EXT = 2.2;                                  // painting in the middle, mirrored margins around it
+  const gw = PM.PW * EXT, gh = PM.PH * EXT;
+  const geo = new THREE.PlaneGeometry(gw, gh, 440, 300);
+  geo.rotateX(-Math.PI / 2);
+  const pos = geo.attributes.position, uv = geo.attributes.uv;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i) + PM.cx, z = pos.getZ(i) + PM.cz;
+    pos.setXYZ(i, x, heightAt(x, z), z);
+    uv.setXY(i, (x - PM.cx) / PM.PW + 0.5, 1 - ((z - PM.cz) / PM.PH + 0.5));
+  }
+  geo.computeVertexNormals();
+  paintMat = new THREE.MeshBasicMaterial({ map: tex });
+  const ground = new THREE.Mesh(geo, paintMat);
+  world.add(ground);
+  groundMeshes.push(ground);
+  // units and clouds still cast shadows onto the painting
+  const shadow = new THREE.Mesh(geo, new THREE.ShadowMaterial({ opacity: 0.38, color: 0x2a1a08, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
+  shadow.receiveShadow = true;
+  world.add(shadow);
+  for (let i = 0; i < 6; i++) {
+    const cl = await place(i % 2 ? "cloud_big" : "cloud_small", center.x + (rand() - 0.5) * 50, 14 + rand() * 4, center.z + (rand() - 0.5) * 40, rand() * 6, 2.2 + rand() * 1.5);
+    cl.traverse(o => { o.layers.set(1); });
+    cl.userData.drift = 0.25 + rand() * 0.25;
+    clouds.push(cl);
+  }
+}
+
 
 // ---------------------------------------------------------------- grid & highlights
 const gridGroup = new THREE.Group();
@@ -359,7 +422,12 @@ function buildGrid() {
     const p = hexCenter(c, r), y = ELEV[key(c, r)] + 0.03;
     for (let i = 0; i < 6; i++) {
       const a = hexShape[i], b = hexShape[(i + 1) % 6];
-      pos.push(p.x + a.x, y, p.z + a.y, p.x + b.x, y, p.z + b.y);
+      if (!PAINTED) { pos.push(p.x + a.x, y, p.z + a.y, p.x + b.x, y, p.z + b.y); continue; }
+      for (let k = 0; k < 4; k++) {
+        const t0 = k / 4, t1 = (k + 1) / 4;
+        const ax = p.x + a.x + (b.x - a.x) * t0, az = p.z + a.y + (b.y - a.y) * t0, bx = p.x + a.x + (b.x - a.x) * t1, bz = p.z + a.y + (b.y - a.y) * t1;
+        pos.push(ax, heightAt(ax, az) + 0.05, az, bx, heightAt(bx, bz) + 0.05, bz);
+      }
     }
   }
   const g = new THREE.BufferGeometry();
@@ -551,7 +619,7 @@ const clock = new THREE.Clock();
 // ---------------------------------------------------------------- painterly post pass
 // The scene is rendered off-screen, then a Kuwahara filter flattens small detail
 // into brush-like patches, followed by a warm grade and a soft vignette.
-const FX = new URLSearchParams(location.search).get("fx") !== "0";
+const FX = window.__noFx ? false : new URLSearchParams(location.search).get("fx") !== "0";
 const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
 const postMat = new THREE.ShaderMaterial({
   uniforms: { tDiffuse: { value: rt.texture }, texel: { value: new THREE.Vector2() }, radius: { value: 3 } },
@@ -599,7 +667,7 @@ function sizePost() {
   const v = renderer.getDrawingBufferSize(new THREE.Vector2());
   rt.setSize(v.x, v.y);
   postMat.uniforms.texel.value.set(1 / v.x, 1 / v.y);
-  postMat.uniforms.radius.value = Math.round(2 * renderer.getPixelRatio());
+  postMat.uniforms.radius.value = Math.round((PAINTED ? 1 : 2) * renderer.getPixelRatio());
 }
 sizePost();
 function render() {
@@ -640,6 +708,6 @@ function frame() {
     return;
   }
   const l = document.getElementById("loading"); l.style.opacity = 0; setTimeout(() => l.remove(), 700);
-  window.__ready = true; window.__dbg = { camera, controls, applyTod };
+  window.__ready = true; window.__dbg = { groundMeshes, camera, controls, applyTod, scene, units, gridGroup, hexCenter, W, H, highlightGroup: typeof hiGroup !== "undefined" ? hiGroup : null };
   frame();
 })();
