@@ -118,7 +118,7 @@ view.appendChild(renderer.domElement);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, 0.5, 300);
 const center = hexCenter(W / 2 - 1, H / 2);
-const CAM0 = PAINTED ? { pos: new THREE.Vector3(center.x - 1.5, 17, center.z - 0.97), target: new THREE.Vector3(center.x - 1.5, 0, center.z - 1) } : { pos: new THREE.Vector3(center.x - 4, 21, center.z + 19), target: new THREE.Vector3(center.x - 1, 0, center.z + 0.5) };
+const CAM0 = PAINTED ? { pos: new THREE.Vector3(center.x + 3.2, 11, center.z - 2.17), target: new THREE.Vector3(center.x + 3.2, 0, center.z - 2.2) } : { pos: new THREE.Vector3(center.x - 4, 21, center.z + 19), target: new THREE.Vector3(center.x - 1, 0, center.z + 0.5) };
 camera.position.copy(CAM0.pos);
 
 const controls = new OrbitControls(camera, renderer.domElement);
@@ -126,7 +126,7 @@ controls.target.copy(CAM0.target);
 controls.enableDamping = true;
 controls.dampingFactor = 0.08;
 controls.screenSpacePanning = false;
-controls.minDistance = PAINTED ? 8 : 7;
+controls.minDistance = PAINTED ? 7 : 7;
 controls.maxDistance = 48;
 controls.minPolarAngle = PAINTED ? 0 : 0.25;
 controls.maxPolarAngle = PAINTED ? 0.001 : 1.15;
@@ -398,17 +398,25 @@ async function buildPainted() {
   paintMat = new THREE.ShaderMaterial({ uniforms: { g: { value: grassT }, n: { value: noiseT }, tint: TINT }, vertexShader: VS,
     fragmentShader: `uniform sampler2D g, n; uniform vec3 tint; varying vec3 vW;
       void main(){ vec2 p = vec2(vW.x, vW.z / ${ZS.toFixed(2)});
-        vec3 c = mix(texture2D(g, p * 0.16).rgb, texture2D(g, p * 0.047 + 0.31).rgb, 0.45);
-        float l = texture2D(n, p * 0.02).r, m = texture2D(n, p * 0.06 + 0.5).r;
-        float cl = dot(c, vec3(0.3, 0.6, 0.1)); c *= pow(cl / 0.078, 0.6); c *= vec3(1.32, 1.36, 1.05); c *= 0.56 + 0.62 * smoothstep(0.2, 0.8, l); c = mix(c, c * vec3(1.10, 1.02, 0.80), smoothstep(0.5, 0.75, m) * 0.5);
-        gl_FragColor = vec4(c * tint * 0.92, 1.0);${OUT}}` });
+        vec3 c = mix(texture2D(g, p * 0.055).rgb, texture2D(g, p.yx * 0.031 + 0.37).rgb, 0.4);
+        float l = texture2D(n, p * 0.017).r, m = texture2D(n, p * 0.045 + 0.5).r;
+        c *= 0.80 + 0.34 * smoothstep(0.2, 0.8, l);                      // broad sunlit and shaded reaches
+        c = mix(c, c * vec3(1.12, 1.03, 0.78), smoothstep(0.45, 0.9, m) * 0.3);   // warmer, drier patches
+        gl_FragColor = vec4(c * tint * 0.80, 1.0);${OUT}}` });
   const ground = new THREE.Mesh(geo, paintMat);
   world.add(ground);
   groundMeshes.push(ground);
+  const edgeTex = (() => { const cv = document.createElement("canvas"); cv.width = cv.height = 128; const x = cv.getContext("2d");
+    const gr = x.createRadialGradient(64, 64, 30, 64, 64, 66); gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(0.6, "rgba(0,0,0,0.03)"); gr.addColorStop(1, "rgba(0,0,0,0.22)");
+    x.beginPath(); for (let i = 0; i < 6; i++) { const a = Math.PI / 6 + i * Math.PI / 3, rr = R / 1.16 * 64; x.lineTo(64 + Math.cos(a) * rr, 64 + Math.sin(a) * rr); } x.closePath(); x.clip();
+    x.fillStyle = gr; x.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(cv); })();
+  const edgeGeo = new THREE.PlaneGeometry(2.32, 2.32 * ZS); edgeGeo.rotateX(-Math.PI / 2);
+  const edgeMat = new THREE.MeshBasicMaterial({ map: edgeTex, transparent: true, depthWrite: false });
+  for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) { const p = hexCenter(c, r); const e = new THREE.Mesh(edgeGeo, edgeMat); e.position.set(p.x, 0.014, p.z); world.add(e); }
   // every hex gets its own slight tone, as on a painted board
   for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) {
     const p = hexCenter(c, r), v = rand(), t = T[key(c, r)];
-    const hm = new THREE.Mesh(hiGeo, new THREE.MeshBasicMaterial({ color: t === "forest" ? 0x0a1608 : v < 0.5 ? 0x000000 : 0xfff2c0, transparent: true, opacity: t === "forest" ? 0.38 : Math.abs(v - 0.5) * 0.14, depthWrite: false }));
+    const hm = new THREE.Mesh(hiGeo, new THREE.MeshBasicMaterial({ color: t === "forest" ? 0x0a1608 : v < 0.5 ? 0x000000 : 0xfff2c0, transparent: true, opacity: t === "forest" ? 0.38 : Math.abs(v - 0.5) * 0.10, depthWrite: false }));
     hm.scale.setScalar(1.09); hm.position.set(p.x, 0.012, p.z); world.add(hm);
   }
   // rivers and roads are ribbons laid along the hex path, so they wind freely like the painted ones
@@ -446,7 +454,7 @@ async function buildPainted() {
   }
   // cut-out pieces standing on the ground: leaned like the figures, so the depth
   // buffer sorts them and a unit can walk behind a tree or a house
-  const names = ["rpine1", "rpine2", "rpine3", "vil1", "vil2", "vil3", "castle", "g_bridge", "crag1", "crag2", "bank1", "bank2"];
+  const names = ["rpine1", "rpine2", "rpine3", "vil1", "vil2", "vil3", "castle", "g_bridge", "crag1", "crag2", "crag3", "crag4", "bank1", "bank2"];
   const tl = new THREE.TextureLoader(), SP = {};
   await Promise.all(names.map(async n => { const t = await tl.loadAsync("./assets/painted/sprites/" + n + ".png"); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; SP[n] = { t, ar: t.image.width / t.image.height }; }));
   // every piece is a quad leaned to the painting's viewing angle. `zb` is where the piece
@@ -473,7 +481,7 @@ async function buildPainted() {
     }
     else if (t === "village") stand("vil" + (1 + (vilN++ % 3)), p.x, p.z + 0.5, 1.5);
     else if (t === "river") { for (const sd of [-1, 1]) if (rand() < 0.75) { const rk = rand() < 0.5; stand(rk ? "bank1" : "bank2", p.x + sd * (0.72 + rand() * 0.2), p.z + (rand() - 0.5) * 0.8, rk ? 0.32 + rand() * 0.15 : 0.5 + rand() * 0.2, false); } }
-    else if (t === "mountain") { const big = rand() < 0.55; stand(big ? "crag1" : "crag2", p.x + (rand() - 0.5) * 0.4, p.z + 0.35, big ? 2.6 + rand() * 0.9 : 1.5 + rand() * 0.4); if (rand() < 0.5) stand("crag2", p.x + (rand() - 0.5), p.z + 0.6, 1.0); }
+    else if (t === "mountain") { const k = rand(); if (k < 0.45) stand("crag3", p.x + (rand() - 0.5) * 0.3, p.z + 0.6, 3.6 + rand() * 1.2); else if (k < 0.8) stand("crag4", p.x, p.z + 0.6, 2.2 + rand() * 0.5); else { stand("crag1", p.x - 0.3, p.z + 0.4, 2.4); stand("crag2", p.x + 0.4, p.z + 0.65, 1.1); } }
     else if (t === "bridge") flat("g_bridge", p.x, p.z + 0.1, 2.3, 1);
     else if (isCastle(c, r)) stand("castle", p.x, p.z + 0.62, 2.35);
   }
