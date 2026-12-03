@@ -3,5 +3,5 @@ by Kay Lousberg (www.kaylousberg.com), Creative Commons Zero (CC0).
 three.js r170 (MIT), https://threejs.org
 Painted grass texture: generated for this project.
 
-assets/painted/ — ground texture and all pieces generated with fal.ai from a style picture chosen by the project owner.
+assets/painted/ — scene painting and unit pieces generated with fal.ai from a style picture chosen by the project owner.
 height.png and terrain.json are derived from it.
