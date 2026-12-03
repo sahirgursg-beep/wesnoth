@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Wesnoth 3B — deneme haritası</title>
+<title>Kuşatılan Elfler</title>
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: #1d1a16; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
   #view { position: fixed; inset: 0; touch-action: none; }
@@ -22,13 +22,13 @@
 </head>
 <body>
 <div id="view"></div>
-<div id="info"><b>Deneme haritası</b><br><span id="hint">Bir birime dokun, sonra gideceği altıgene dokun. Sürükle: kaydır · İki parmak: yakınlaştır</span></div>
+<div id="info"><b id="title">Kuşatılan Elfler · 1. tur</b><br><span id="hint">Bir birliğe dokun, sonra gideceği altıgene dokun. Sürükle: kaydır · İki parmak: yakınlaştır</span></div>
 <div class="bar">
-  <button id="tod">Işık: Öğleden sonra</button>
+  <button id="end">Turu bitir</button>
   <button id="grid">Izgara: Açık</button>
-  <button id="reset">Kamera</button>
+  <button id="reset">Konrad</button>
 </div>
 <div id="loading">Dünya yükleniyor…</div>
-<script type="module" src="./main.js"></script>
+<script type="module" src="./game.js"></script>
 </body>
 </html>
