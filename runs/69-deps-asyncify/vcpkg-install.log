@@ -1,0 +1,1002 @@
+Computing installation plan...
+warning: boost-process is only supported on '!uwp & !emscripten & !android', which does not match wasm32-emscripten-wesnoth-asyncify. This usually means that there are known build failures, or runtime problems, when building other platforms. Proceeding anyway due to `--allow-unsupported`.
+The following packages will be built and installed:
+  * boost-algorithm:wasm32-emscripten-wesnoth-asyncify@1.92.0
+  * boost-align:wasm32-emscripten-wesnoth-asyncify@1.92.0
+  * boost-any:wasm32-emscripten-wesnoth-asyncify@1.92.0
+  * boost-array:wasm32-emscripten-wesnoth-asyncify@1.92.0
+    boost-asio[core,deadline-timer]:wasm32-emscripten-wesnoth-asyncify@1.92.0
+  * boost-assert:wasm32-emscripten-wesnoth-asyncify@1.92.0
+  * boost-atomic:wasm32-emscripten-wesnoth-asyncify@1.92.0
+    boost-bimap:wasm32-emscripten-wesnoth-asyncify@1.92.0
+  * boost-bind:wasm32-emscripten-wesnoth-asyncify@1.92.0
+  * boost-charconv:wasm32-emscripten-wesnoth-asyncify@1.92.0
+  * boost-chrono:wasm32-emscripten-wesnoth-asyncify@1.92.0
+    boost-circular-buffer:wasm32-emscripten-wesnoth-asyncify@1.92.0
+  * boost-cmake:wasm32-emscripten-wesnoth-asyncify@1.92.0
+  * boost-compat:wasm32-emscripten-wesnoth-asyncify@1.92.0
+  * boost-concept-check:wasm32-emscripten-wesnoth-asyncify@1.92.0
+  * boost-config:wasm32-emscripten-wesnoth-asyncify@1.92.0
+  * boost-container:wasm32-emscripten-wesnoth-asyncify@1.92.0
+  * boost-container-hash:wasm32-emscripten-wesnoth-asyncify@1.92.0
+  * boost-conversion:wasm32-emscripten-wesnoth-asyncify@1.92.0
+  * boost-core:wasm32-emscripten-wesnoth-asyncify@1.92.0
+  * boost-date-time:wasm32-emscripten-wesnoth-asyncify@1.92.0
+  * boost-describe:wasm32-emscripten-wesnoth-asyncify@1.92.0
+  * boost-detail:wasm32-emscripten-wesnoth-asyncify@1.92.0
+  * boost-dynamic-bitset:wasm32-emscripten-wesnoth-asyncify@1.92.0
+  * boost-endian:wasm32-emscripten-wesnoth-asyncify@1.92.0
+  * boost-exception:wasm32-emscripten-wesnoth-asyncify@1.92.0
+    boost-filesystem:wasm32-emscripten-wesnoth-asyncify@1.92.0
+  * boost-foreach:wasm32-emscripten-wesnoth-asyncify@1.92.0
+    boost-format:wasm32-emscripten-wesnoth-asyncify@1.92.0
+  * boost-function:wasm32-emscripten-wesnoth-asyncify@1.92.0
+  * boost-function-types:wasm32-emscripten-wesnoth-asyncify@1.92.0
+  * boost-functional:wasm32-emscripten-wesnoth-asyncify@1.92.0
+  * boost-fusion:wasm32-emscripten-wesnoth-asyncify@1.92.0
+    boost-graph:wasm32-emscripten-wesnoth-asyncify@1.92.0
+  * boost-headers:wasm32-emscripten-wesnoth-asyncify@1.92.0
+  * boost-integer:wasm32-emscripten-wesnoth-asyncify@1.92.0
+  * boost-intrusive:wasm32-emscripten-wesnoth-asyncify@1.92.0
+  * boost-io:wasm32-emscripten-wesnoth-asyncify@1.92.0
+    boost-iostreams[bzip2,core,lzma,zlib,zstd]:wasm32-emscripten-wesnoth-asyncify@1.92.0
+  * boost-iterator:wasm32-emscripten-wesnoth-asyncify@1.92.0
+  * boost-lambda:wasm32-emscripten-wesnoth-asyncify@1.92.0
+  * boost-lexical-cast:wasm32-emscripten-wesnoth-asyncify@1.92.0
+    boost-locale[core,icu]:wasm32-emscripten-wesnoth-asyncify@1.92.0 -- /home/runner/work/wesnoth/wesnoth/web/vcpkg/ports/boost-locale
+    boost-logic:wasm32-emscripten-wesnoth-asyncify@1.92.0
+    boost-math:wasm32-emscripten-wesnoth-asyncify@1.92.0
+  * boost-move:wasm32-emscripten-wesnoth-asyncify@1.92.0
+  * boost-mp11:wasm32-emscripten-wesnoth-asyncify@1.92.0
+  * boost-mpl:wasm32-emscripten-wesnoth-asyncify@1.92.0
+    boost-multi-array:wasm32-emscripten-wesnoth-asyncify@1.92.0
+  * boost-multi-index:wasm32-emscripten-wesnoth-asyncify@1.92.0
+  * boost-multiprecision:wasm32-emscripten-wesnoth-asyncify@1.92.0
+  * boost-numeric-conversion:wasm32-emscripten-wesnoth-asyncify@1.92.0
+  * boost-optional:wasm32-emscripten-wesnoth-asyncify@1.92.0
+  * boost-parameter:wasm32-emscripten-wesnoth-asyncify@1.92.0
+  * boost-phoenix:wasm32-emscripten-wesnoth-asyncify@1.92.0
+  * boost-pool:wasm32-emscripten-wesnoth-asyncify@1.92.0
+  * boost-predef:wasm32-emscripten-wesnoth-asyncify@1.92.0
+  * boost-preprocessor:wasm32-emscripten-wesnoth-asyncify@1.92.0
+    boost-process:wasm32-emscripten-wesnoth-asyncify@1.92.0
+    boost-program-options:wasm32-emscripten-wesnoth-asyncify@1.92.0
+  * boost-property-map:wasm32-emscripten-wesnoth-asyncify@1.92.0
+  * boost-property-tree:wasm32-emscripten-wesnoth-asyncify@1.92.0
+  * boost-proto:wasm32-emscripten-wesnoth-asyncify@1.92.0
+    boost-ptr-container:wasm32-emscripten-wesnoth-asyncify@1.92.0
+    boost-random:wasm32-emscripten-wesnoth-asyncify@1.92.0
+  * boost-range:wasm32-emscripten-wesnoth-asyncify@1.92.0
+  * boost-ratio:wasm32-emscripten-wesnoth-asyncify@1.92.0
+    boost-regex[core,icu]:wasm32-emscripten-wesnoth-asyncify@1.92.0
+  * boost-scope:wasm32-emscripten-wesnoth-asyncify@1.92.0
+    boost-scope-exit:wasm32-emscripten-wesnoth-asyncify@1.92.0
+  * boost-serialization:wasm32-emscripten-wesnoth-asyncify@1.92.0
+  * boost-smart-ptr:wasm32-emscripten-wesnoth-asyncify@1.92.0
+    boost-spirit:wasm32-emscripten-wesnoth-asyncify@1.92.0
+  * boost-static-assert:wasm32-emscripten-wesnoth-asyncify@1.92.0
+    boost-system:wasm32-emscripten-wesnoth-asyncify@1.92.0
+  * boost-thread:wasm32-emscripten-wesnoth-asyncify@1.92.0
+  * boost-throw-exception:wasm32-emscripten-wesnoth-asyncify@1.92.0
+  * boost-tokenizer:wasm32-emscripten-wesnoth-asyncify@1.92.0
+  * boost-tti:wasm32-emscripten-wesnoth-asyncify@1.92.0
+  * boost-tuple:wasm32-emscripten-wesnoth-asyncify@1.92.0
+  * boost-type-index:wasm32-emscripten-wesnoth-asyncify@1.92.0
+  * boost-type-traits:wasm32-emscripten-wesnoth-asyncify@1.92.0
+  * boost-typeof:wasm32-emscripten-wesnoth-asyncify@1.92.0
+  * boost-uninstall:wasm32-emscripten-wesnoth-asyncify@1.92.0
+  * boost-unordered:wasm32-emscripten-wesnoth-asyncify@1.92.0
+  * boost-utility:wasm32-emscripten-wesnoth-asyncify@1.92.0
+  * boost-variant:wasm32-emscripten-wesnoth-asyncify@1.92.0
+  * boost-variant2:wasm32-emscripten-wesnoth-asyncify@1.92.0
+  * boost-winapi:wasm32-emscripten-wesnoth-asyncify@1.92.0
+  * boost-xpressive:wasm32-emscripten-wesnoth-asyncify@1.92.0
+  * brotli:wasm32-emscripten-wesnoth-asyncify@1.2.0
+    bzip2[core,tool]:wasm32-emscripten-wesnoth-asyncify@1.0.8#6
+    cairo[core,fontconfig,freetype,gobject]:wasm32-emscripten-wesnoth-asyncify@1.18.4#1
+    curl[core,openssl]:wasm32-emscripten-wesnoth-asyncify@8.22.0
+  * dirent:x64-linux@1.26
+  * dirent:wasm32-emscripten-wesnoth-asyncify@1.26
+  * expat:wasm32-emscripten-wesnoth-asyncify@2.8.3
+    fontconfig[core,iconv]:wasm32-emscripten-wesnoth-asyncify@2.17.1#2
+  * freetype[brotli,bzip2,core,png,zlib]:wasm32-emscripten-wesnoth-asyncify@2.14.3
+  * fribidi:x64-linux@1.0.16
+  * fribidi:wasm32-emscripten-wesnoth-asyncify@1.0.16
+  * gettext[core,tools]:x64-linux@0.22.5#4
+  * gettext-libintl:wasm32-emscripten-wesnoth-asyncify@0.22.5#4
+  * gettext-libintl:x64-linux@0.22.5#4
+  * glib:x64-linux@2.88.3 -- /home/runner/work/wesnoth/wesnoth/web/vcpkg/ports/glib
+  * glib:wasm32-emscripten-wesnoth-asyncify@2.88.3 -- /home/runner/work/wesnoth/wesnoth/web/vcpkg/ports/glib
+  * gperf:x64-linux@3.3
+  * harfbuzz[core,freetype]:wasm32-emscripten-wesnoth-asyncify@14.4.0
+  * icu:wasm32-emscripten-wesnoth-asyncify@78.3#2 -- /home/runner/work/wesnoth/wesnoth/web/vcpkg/ports/icu
+  * icu[core,tools]:x64-linux@78.3#2 -- /home/runner/work/wesnoth/wesnoth/web/vcpkg/ports/icu
+  * libffi:x64-linux@3.8.0
+  * libffi:wasm32-emscripten-wesnoth-asyncify@3.8.0
+  * libiconv:x64-linux@1.19
+  * libiconv:wasm32-emscripten-wesnoth-asyncify@1.19
+  * libjpeg-turbo:wasm32-emscripten-wesnoth-asyncify@3.2.0
+  * liblzma:wasm32-emscripten-wesnoth-asyncify@5.8.3
+    libogg:wasm32-emscripten-wesnoth-asyncify@1.3.6#1
+  * libpng:wasm32-emscripten-wesnoth-asyncify@1.6.58
+  * libuuid:wasm32-emscripten-wesnoth-asyncify@1.0.3#17
+    libvorbis:wasm32-emscripten-wesnoth-asyncify@1.3.7#4
+    libwebp[core,libwebpmux,nearlossless]:wasm32-emscripten-wesnoth-asyncify@1.6.0#3
+    openssl:wasm32-emscripten-wesnoth-asyncify@3.6.4
+    pango:wasm32-emscripten-wesnoth-asyncify@1.58.0 -- /home/runner/work/wesnoth/wesnoth/web/vcpkg/ports/pango
+  * pcre2[core,platform-default-features]:wasm32-emscripten-wesnoth-asyncify@10.47#1
+  * pcre2[core,jit,platform-default-features]:x64-linux@10.47#1
+  * pixman:wasm32-emscripten-wesnoth-asyncify@0.46.4#1
+  * pthread:wasm32-emscripten-wesnoth-asyncify@3.0.0#2
+  * pthreads:wasm32-emscripten-wesnoth-asyncify@3.0.0#14
+    sdl3:wasm32-emscripten-wesnoth-asyncify@3.4.16
+    sdl3-image[core,jpeg,png,webp]:wasm32-emscripten-wesnoth-asyncify@3.4.4#1
+    sdl3-mixer[core,libvorbis]:wasm32-emscripten-wesnoth-asyncify@3.2.4
+  * vcpkg-boost:x64-linux@2026-08-21
+  * vcpkg-cmake:x64-linux@2025-08-07
+  * vcpkg-cmake-config:x64-linux@2026-07-21
+  * vcpkg-cmake-get-vars:x64-linux@2025-05-29
+  * vcpkg-make:x64-linux@2026-07-09
+  * vcpkg-tool-meson:x64-linux@1.9.0#10 -- /home/runner/work/wesnoth/wesnoth/web/vcpkg/ports/vcpkg-tool-meson
+  * zlib:x64-linux@1.3.2#2
+    zlib:wasm32-emscripten-wesnoth-asyncify@1.3.2#2
+  * zstd:wasm32-emscripten-wesnoth-asyncify@1.5.7
+Additional packages (*) will be modified to complete this operation.
+Detecting compiler hash for triplet wasm32-emscripten-wesnoth-asyncify...
+Compiler found: /home/runner/webbuild/emsdk/upstream/emscripten/em++
+Detecting compiler hash for triplet x64-linux...
+Compiler found: /usr/bin/c++
+Restored 140 package(s) from /home/runner/webbuild/vcpkg-bincache in 1.4 s. Use --debug to see more details.
+Installing 1/140 boost-uninstall:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-uninstall:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: e6cb68064ae910ffaf756236c94ab93144599e37bb77caba774753ea7fa242c2
+Elapsed time to handle boost-uninstall:wasm32-emscripten-wesnoth-asyncify: 711 us
+Installing 2/140 vcpkg-cmake:x64-linux@2025-08-07...
+vcpkg-cmake:x64-linux@2025-08-07 package ABI: 4f40e78de7fb045a6f2fc4d3de0da187f00f5a3115cbbaa495fe649242133298
+Elapsed time to handle vcpkg-cmake:x64-linux: 622 us
+Installing 3/140 vcpkg-cmake-config:x64-linux@2026-07-21...
+vcpkg-cmake-config:x64-linux@2026-07-21 package ABI: f9db7287c86f61362a2bcc9f63e752a24011158a4514036fb48397096e7270af
+Elapsed time to handle vcpkg-cmake-config:x64-linux: 564 us
+Installing 4/140 vcpkg-boost:x64-linux@2026-08-21...
+vcpkg-boost:x64-linux@2026-08-21 package ABI: 5cbceaf860d0d970eebc0f4b14a7eede6d49b2e643ddf66305d0c753c5a90271
+Elapsed time to handle vcpkg-boost:x64-linux: 607 us
+Installing 5/140 boost-cmake:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-cmake:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: 0e233880faefc71fdae3b858ae312668c8641a6895d28026da05d38ac7515d01
+Elapsed time to handle boost-cmake:wasm32-emscripten-wesnoth-asyncify: 719 us
+Installing 6/140 boost-headers:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-headers:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: 612b6a613eaab8d73c812c217520665dafa4cdd401a706f928b60e69523919cc
+Elapsed time to handle boost-headers:wasm32-emscripten-wesnoth-asyncify: 788 us
+Installing 7/140 boost-config:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-config:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: 0464b58ccbe4ec1ea1be2b4b74ac359390c4dda586bdbad16ac803d815636060
+Elapsed time to handle boost-config:wasm32-emscripten-wesnoth-asyncify: 5.16 ms
+Installing 8/140 boost-assert:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-assert:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: ddd6e99a2980a7624bde430e593f34e34272bd6153e1de542f34d4cd38e4b583
+Elapsed time to handle boost-assert:wasm32-emscripten-wesnoth-asyncify: 929 us
+Installing 9/140 boost-throw-exception:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-throw-exception:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: 134f26a86ed2d2c3b4d9ece049d2cbb454f5f101736e0049ec10cfd100f81cbe
+Elapsed time to handle boost-throw-exception:wasm32-emscripten-wesnoth-asyncify: 1e+03 us
+Installing 10/140 boost-array:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-array:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: fa8eb8791534bcff29fde13d23fd76df821b68d60c08a480b1194ac3f367b7fd
+Elapsed time to handle boost-array:wasm32-emscripten-wesnoth-asyncify: 940 us
+Installing 11/140 boost-core:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-core:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: 179cc86e7fd72a5351415648ef2d09960cb0d65f6dd3cbf4040063bc0e3d5b2d
+Elapsed time to handle boost-core:wasm32-emscripten-wesnoth-asyncify: 2.05 ms
+Installing 12/140 boost-bind:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-bind:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: e389be8c94e63dba8d78d80b1b946402fba77aa2c0cd60a35d3709b8e46b496a
+Elapsed time to handle boost-bind:wasm32-emscripten-wesnoth-asyncify: 1.11 ms
+Installing 13/140 boost-preprocessor:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-preprocessor:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: db751d65e17ef303f97403f20783e24df3f4752a6cb488469595d71547492247
+Elapsed time to handle boost-preprocessor:wasm32-emscripten-wesnoth-asyncify: 6.64 ms
+Installing 14/140 boost-type-traits:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-type-traits:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: b5150e514a81cdb7e9d5627598807b91c47e18251e0e5405d0d39cffc4c64222
+Elapsed time to handle boost-type-traits:wasm32-emscripten-wesnoth-asyncify: 4.58 ms
+Installing 15/140 boost-concept-check:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-concept-check:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: 819581a6b0448c0c98cf73a359a7ab9e729350397c61897d657ab7583bb7de8d
+Elapsed time to handle boost-concept-check:wasm32-emscripten-wesnoth-asyncify: 1.73 ms
+Installing 16/140 boost-smart-ptr:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-smart-ptr:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: dcf752031f5a5271cf6cef9af631b545ee91455b1ddff2775b7cd75c06ec9e2c
+Elapsed time to handle boost-smart-ptr:wasm32-emscripten-wesnoth-asyncify: 2.34 ms
+Installing 17/140 boost-tuple:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-tuple:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: aee7595ff5423e7b80536d7ba88130f64443c8ddede7466b4896e2951e423973
+Elapsed time to handle boost-tuple:wasm32-emscripten-wesnoth-asyncify: 1.6 ms
+Installing 18/140 boost-exception:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-exception:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: bbac7aff373b7037a75781c648e1f688e20d9c3dfd7020723cd04d92562c91a6
+Elapsed time to handle boost-exception:wasm32-emscripten-wesnoth-asyncify: 1.85 ms
+Installing 19/140 boost-function:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-function:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: 6e1a2ff9d9a089b890dc0c6a53c04792c807cf8f7e675dea54a0e6d40b66474c
+Elapsed time to handle boost-function:wasm32-emscripten-wesnoth-asyncify: 1.71 ms
+Installing 20/140 boost-detail:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-detail:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: 5cf4385027d57b8be55e6a8ded37d5248c99e4d03c6bdf2ee373f00aa991e42c
+Elapsed time to handle boost-detail:wasm32-emscripten-wesnoth-asyncify: 1.89 ms
+Installing 21/140 boost-mp11:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-mp11:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: d245f4920ed2f093b13a52a8ae0666b824c6af9da855dee1901a224ddc94b936
+Elapsed time to handle boost-mp11:wasm32-emscripten-wesnoth-asyncify: 2.03 ms
+Installing 22/140 boost-describe:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-describe:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: 1d620d78c5d08eab6bc89785f82c9a71e4e239a335674bdedacec895676d5a7a
+Elapsed time to handle boost-describe:wasm32-emscripten-wesnoth-asyncify: 2.17 ms
+Installing 23/140 boost-container-hash:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-container-hash:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: df66ded0e1510224e5dc25fd69c5296fa864505e6a5399ff8e704be05d896d74
+Elapsed time to handle boost-container-hash:wasm32-emscripten-wesnoth-asyncify: 2.05 ms
+Installing 24/140 boost-predef:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-predef:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: ab53d960d876bb0a4be75efada0e7a8b747f78b826aac880471960e1145d1731
+Elapsed time to handle boost-predef:wasm32-emscripten-wesnoth-asyncify: 4.17 ms
+Installing 25/140 boost-io:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-io:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: 857bd9e4b756caf8c00ab808e2407131e75a7b5f660f9a316d0bde66e9f34150
+Elapsed time to handle boost-io:wasm32-emscripten-wesnoth-asyncify: 2.01 ms
+Installing 26/140 boost-utility:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-utility:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: 0c070b210f809b15c5cb9c41b468ed90eee1d1cc86370e5f4b286e99d19457f4
+Elapsed time to handle boost-utility:wasm32-emscripten-wesnoth-asyncify: 2.19 ms
+Installing 27/140 boost-mpl:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-mpl:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: 10616bed2585661d83af3982bc491abae10f383431bf6b29deac1b0081e87da0
+Elapsed time to handle boost-mpl:wasm32-emscripten-wesnoth-asyncify: 18 ms
+Installing 28/140 boost-function-types:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-function-types:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: 734cfc54c1b30e8512dd474fa16e2cd5dfb823d2631b0196d8ae9f42e4ee65f9
+Elapsed time to handle boost-function-types:wasm32-emscripten-wesnoth-asyncify: 3.8 ms
+Installing 29/140 boost-typeof:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-typeof:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: 0cece07a8c62a1029f6ded43a85671ff48567fb7285018a5a0b8272028aed8bb
+Elapsed time to handle boost-typeof:wasm32-emscripten-wesnoth-asyncify: 3.12 ms
+Installing 30/140 boost-fusion:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-fusion:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: 8d9f5a758efec9dba7dce9a30f8bd9370e0d67e15548204bcc6b8dc4673812bd
+Elapsed time to handle boost-fusion:wasm32-emscripten-wesnoth-asyncify: 18.9 ms
+Installing 31/140 boost-optional:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-optional:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: 9e158b39c2ec7c376e08e8cb0e75b7d785065b036b3417a6f1df0234fd868759
+Elapsed time to handle boost-optional:wasm32-emscripten-wesnoth-asyncify: 4.48 ms
+Installing 32/140 boost-iterator:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-iterator:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: 2ed749f5530e1e9dff16d45cec43769fdd427a8305d6a8e702e2e8f0c4b94d93
+Elapsed time to handle boost-iterator:wasm32-emscripten-wesnoth-asyncify: 4.44 ms
+Installing 33/140 boost-conversion:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-conversion:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: 2b89a99eb5ad98a2a4be057d58ace24cbfd47c4cafe6baf762b9b85499ca805b
+Elapsed time to handle boost-conversion:wasm32-emscripten-wesnoth-asyncify: 4.04 ms
+Installing 34/140 vcpkg-cmake-get-vars:x64-linux@2025-05-29...
+vcpkg-cmake-get-vars:x64-linux@2025-05-29 package ABI: fae1db7d3d4e9fdb40a2dcd26b318b5eb3daa8b327ffa2daf29fa491c3fbfe7a
+Elapsed time to handle vcpkg-cmake-get-vars:x64-linux: 1.23 ms
+Installing 35/140 vcpkg-make:x64-linux@2026-07-09...
+vcpkg-make:x64-linux@2026-07-09 package ABI: 4f89cfa947cf1ecc54ffd500922b83b21ac15394692b8986d99ba550b3d583c1
+Elapsed time to handle vcpkg-make:x64-linux: 1.3 ms
+Installing 36/140 icu[core,tools]:x64-linux@78.3#2...
+icu[core,tools]:x64-linux@78.3#2 package ABI: b907e7f91a3d06640afff41de862f4ebf337f859ebf836699dc329064a65defc
+Elapsed time to handle icu:x64-linux: 6.14 ms
+Installing 37/140 icu:wasm32-emscripten-wesnoth-asyncify@78.3#2...
+icu:wasm32-emscripten-wesnoth-asyncify@78.3#2 package ABI: 26e9e71b3592dc137cefa113163d11ad03efc920ef1a82bf9f33d31b77a72822
+Elapsed time to handle icu:wasm32-emscripten-wesnoth-asyncify: 8.22 ms
+Installing 38/140 boost-regex[core,icu]:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-regex[core,icu]:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: 49d8b1c4fec8105570206d8a2c9e85d21739511d2860b3ad06686348dc2ae046
+Elapsed time to handle boost-regex:wasm32-emscripten-wesnoth-asyncify: 5.12 ms
+Installing 39/140 boost-range:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-range:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: f56b2f68635c6db71bfbc3926110fc90b75119d318381fabe9b36d3f9c636807
+Elapsed time to handle boost-range:wasm32-emscripten-wesnoth-asyncify: 6.42 ms
+Installing 40/140 boost-unordered:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-unordered:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: d4b9a447798681ef30e52ee1a7f45b0406e95f6909caeb7390f9e4731dab516c
+Elapsed time to handle boost-unordered:wasm32-emscripten-wesnoth-asyncify: 5.11 ms
+Installing 41/140 boost-algorithm:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-algorithm:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: 37553b95d71e26b3c1137b0eedaee6a8c0149b042a9a1bdaf1cb6c81aea691d6
+Elapsed time to handle boost-algorithm:wasm32-emscripten-wesnoth-asyncify: 5.53 ms
+Installing 42/140 boost-align:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-align:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: 358a1d861045cbed34c998ac7388c4f9fc70c76a4df57b63d16304384fa8af43
+Elapsed time to handle boost-align:wasm32-emscripten-wesnoth-asyncify: 4.85 ms
+Installing 43/140 boost-type-index:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-type-index:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: c0fb1a2d170a2dbae1abd341bb6ff07b95ce9188ccadbe851e1d0f664a230abd
+Elapsed time to handle boost-type-index:wasm32-emscripten-wesnoth-asyncify: 4.45 ms
+Installing 44/140 boost-any:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-any:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: 003ec72201d0fd958cbcdbbc328e572900d9365d4ba5dc3d1d1b3a2d6021c204
+Elapsed time to handle boost-any:wasm32-emscripten-wesnoth-asyncify: 5.64 ms
+Installing 45/140 boost-move:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-move:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: 53cf6a09bb0c99c2fda5aee72fc1b28fc38b91ce5cbbdfa7fa6f47e3df0a9cb8
+Elapsed time to handle boost-move:wasm32-emscripten-wesnoth-asyncify: 5.09 ms
+Installing 46/140 boost-intrusive:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-intrusive:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: f7efc6a711019960e53e64bee9130760fcad3bc826f8eb26a91d1f4e5bccb0e6
+Elapsed time to handle boost-intrusive:wasm32-emscripten-wesnoth-asyncify: 6.08 ms
+Installing 47/140 boost-container:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-container:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: 3bfc61e13e85d710bed626bbbaf005c2e6fa35ce3c598c2d4161dd8740741efb
+Elapsed time to handle boost-container:wasm32-emscripten-wesnoth-asyncify: 7.16 ms
+Installing 48/140 boost-lexical-cast:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-lexical-cast:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: 4528c4f0fdedccacd1db51d9f60ab59ff00442fd7bb1ca8206455f91b99773c2
+Elapsed time to handle boost-lexical-cast:wasm32-emscripten-wesnoth-asyncify: 5.16 ms
+Installing 49/140 boost-numeric-conversion:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-numeric-conversion:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: a3dc8456be1bb7d2ee90b117af4da705e2fcd9824b8a09f14a98357f795ecd9f
+Elapsed time to handle boost-numeric-conversion:wasm32-emscripten-wesnoth-asyncify: 5.17 ms
+Installing 50/140 boost-static-assert:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-static-assert:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: b5f58e3e60837aa464b9e3d715df8775c6f42b618c60da5ce9a9f4750b7ff110
+Elapsed time to handle boost-static-assert:wasm32-emscripten-wesnoth-asyncify: 5.08 ms
+Installing 51/140 boost-tokenizer:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-tokenizer:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: 84ef719e996b00d71ce9d8491c9bf3de38b50d363e0795dbb8a3ea83ab8dc58b
+Elapsed time to handle boost-tokenizer:wasm32-emscripten-wesnoth-asyncify: 5.23 ms
+Installing 52/140 boost-winapi:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-winapi:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: 6b466e936f63cf22c10cd8d9d74e97170b07df2fbf6c79209c12964327260713
+Elapsed time to handle boost-winapi:wasm32-emscripten-wesnoth-asyncify: 6.85 ms
+Installing 53/140 boost-date-time:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-date-time:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: 09abdde171ca598d56e0378a5a906d134224e7de826dd74f9410fbc784528a7d
+Elapsed time to handle boost-date-time:wasm32-emscripten-wesnoth-asyncify: 6.32 ms
+Installing 54/140 boost-compat:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-compat:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: 8486bdf5d3b53805cc173045b4eaea6ba36246bdbd0fa9ddf74dda710d19f92a
+Elapsed time to handle boost-compat:wasm32-emscripten-wesnoth-asyncify: 5.21 ms
+Installing 55/140 boost-variant2:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-variant2:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: 9bd1125406f045c0a455bc1fc618e96914653caaddd52e813161e143a1c15023
+Elapsed time to handle boost-variant2:wasm32-emscripten-wesnoth-asyncify: 5.29 ms
+Installing 56/140 boost-system:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-system:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: 03f7884fec840bbfaa302c721f0d08b5078bf10be94cd03ad04fe627c4803ae0
+Elapsed time to handle boost-system:wasm32-emscripten-wesnoth-asyncify: 6.23 ms
+Installing 57/140 boost-asio[core,deadline-timer]:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-asio[core,deadline-timer]:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: aee3cf03fdb5deaf0de3cd40f0bbea26793d5a29a6c0c2faab29edd305bf6023
+Elapsed time to handle boost-asio:wasm32-emscripten-wesnoth-asyncify: 15.5 ms
+Installing 58/140 boost-atomic:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-atomic:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: daad626657ea79850f3ef26f532400e70aaf0e86d541698ece58b29b8153b359
+Elapsed time to handle boost-atomic:wasm32-emscripten-wesnoth-asyncify: 8.07 ms
+Installing 59/140 boost-lambda:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-lambda:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: b7485973dd0fea0a54ac341403befff500a28595167da6394c9673a05ab71c78
+Elapsed time to handle boost-lambda:wasm32-emscripten-wesnoth-asyncify: 5.88 ms
+Installing 60/140 boost-integer:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-integer:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: 2ff2f0674bcd009acde369e3e5bf69d1f0e4c0762ee459aad81318958f0dc718
+Elapsed time to handle boost-integer:wasm32-emscripten-wesnoth-asyncify: 5.97 ms
+Installing 61/140 boost-multi-index:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-multi-index:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: 4e20029e2a5b405955c508e9a79fb38a37baf20e7f0051da2637667c07461825
+Elapsed time to handle boost-multi-index:wasm32-emscripten-wesnoth-asyncify: 7.3 ms
+Installing 62/140 boost-bimap:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-bimap:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: c1a4c95309e2d39301339623e29790d4c5266fbe0fdec4d7dd56fd485ba49ca3
+Elapsed time to handle boost-bimap:wasm32-emscripten-wesnoth-asyncify: 7.55 ms
+Installing 63/140 boost-charconv:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-charconv:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: 6199d7ccdc669d4e5b6bd9d86dc6cbbe57bba118f36d87e202473fe5f4b2cae9
+Elapsed time to handle boost-charconv:wasm32-emscripten-wesnoth-asyncify: 6.47 ms
+Installing 64/140 boost-ratio:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-ratio:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: ffa8a4dd21af367a37fe3561ed1d322d67b0b7d6906fa13d79d23e93671bd1ce
+Elapsed time to handle boost-ratio:wasm32-emscripten-wesnoth-asyncify: 6.24 ms
+Installing 65/140 boost-chrono:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-chrono:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: 46e93ff7aa3503045965c636d8320e687417a38b25c769c0c5e30a4fb60ab303
+Elapsed time to handle boost-chrono:wasm32-emscripten-wesnoth-asyncify: 7.24 ms
+Installing 66/140 boost-circular-buffer:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-circular-buffer:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: 09ef4a45ad8f797dbe37f0d41d130a03b6010e76361961c21a97b9c56db70008
+Elapsed time to handle boost-circular-buffer:wasm32-emscripten-wesnoth-asyncify: 283 ms
+Installing 67/140 boost-dynamic-bitset:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-dynamic-bitset:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: 485fc02f48f45ca72c967c9f9ecd35ca39865af50829557e64b1b8ba6671593d
+Elapsed time to handle boost-dynamic-bitset:wasm32-emscripten-wesnoth-asyncify: 6.42 ms
+Installing 68/140 boost-endian:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-endian:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: 97bb1ea6c5797ed65f0f9bb11e6682598fdb2ac7d8e07e510f5872a9bea78b22
+Elapsed time to handle boost-endian:wasm32-emscripten-wesnoth-asyncify: 6.27 ms
+Installing 69/140 boost-scope:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-scope:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: b8b6ccb506f0d1086bbd6cfae009a1ff3243645c5fcdb7a59e89ae7b6ef4cf7f
+Elapsed time to handle boost-scope:wasm32-emscripten-wesnoth-asyncify: 6.61 ms
+Installing 70/140 boost-filesystem:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-filesystem:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: bc3793e1bd8bc726da4e84a5b1cd8cae4bd059f2504b946cc17d67edb91c0f81
+Elapsed time to handle boost-filesystem:wasm32-emscripten-wesnoth-asyncify: 6.76 ms
+Installing 71/140 boost-foreach:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-foreach:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: c9e082bcf89b155e5de69e3258c50698abc4cf5277dd5c43ce03d4db4727137a
+Elapsed time to handle boost-foreach:wasm32-emscripten-wesnoth-asyncify: 6.51 ms
+Installing 72/140 boost-format:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-format:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: 2cd7dd9b0145cdd09f747c0ec178aea935e84288a49cdad330761de4f6f32249
+Elapsed time to handle boost-format:wasm32-emscripten-wesnoth-asyncify: 6.4 ms
+Installing 73/140 boost-functional:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-functional:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: aa318b298a1ffc40ce254105ac38b77332e4054fec58bc9b53e6e19f27bdd224
+Elapsed time to handle boost-functional:wasm32-emscripten-wesnoth-asyncify: 6.49 ms
+Installing 74/140 boost-random:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-random:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: ca88436dbed6234ce16dcf18fb4791e2964d11c790b304a4424958fbc426fb32
+Elapsed time to handle boost-random:wasm32-emscripten-wesnoth-asyncify: 8.61 ms
+Installing 75/140 boost-math:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-math:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: eb0f31f1f207ed2835092db3136b869379c3b03a259d3764ba52a225a72ec1e4
+Elapsed time to handle boost-math:wasm32-emscripten-wesnoth-asyncify: 14.9 ms
+Installing 76/140 boost-multiprecision:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-multiprecision:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: b8569c6508733fb9f219c96e2051e4db33fd61891b14c15342296e1f14c457ae
+Elapsed time to handle boost-multiprecision:wasm32-emscripten-wesnoth-asyncify: 8.62 ms
+Installing 77/140 boost-parameter:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-parameter:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: 29b90b7d6307d43b0e67ae2ee9ea48a644ebbaa85443af302c455b4d11b91278
+Elapsed time to handle boost-parameter:wasm32-emscripten-wesnoth-asyncify: 8.37 ms
+Installing 78/140 boost-property-map:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-property-map:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: e3594f4bd9277bbfbd299ad7e3a3807a77450dbe7c1da1683ed98c7b77139eb3
+Elapsed time to handle boost-property-map:wasm32-emscripten-wesnoth-asyncify: 7.32 ms
+Installing 79/140 boost-proto:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-proto:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: 325f6bae917f7e4f2b214bbbde4653281dd146f4d4011772d5a25b9a7338678c
+Elapsed time to handle boost-proto:wasm32-emscripten-wesnoth-asyncify: 9.32 ms
+Installing 80/140 boost-phoenix:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-phoenix:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: a96e87eac3b00e8f7d24fa3141943313a6a6df5eba0de122b9b1a57e631545a4
+Elapsed time to handle boost-phoenix:wasm32-emscripten-wesnoth-asyncify: 13.6 ms
+Installing 81/140 boost-pool:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-pool:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: 15616339e01092abde3ec8a8f959fd29e2cce05dcd255681febea03f561ffa9a
+Elapsed time to handle boost-pool:wasm32-emscripten-wesnoth-asyncify: 7.94 ms
+Installing 82/140 boost-thread:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-thread:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: a64f94de82b6418b122d5884140f23633c17a355497fbe5059cebce31089cb69
+Elapsed time to handle boost-thread:wasm32-emscripten-wesnoth-asyncify: 10.1 ms
+Installing 83/140 boost-variant:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-variant:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: 012926ce4ce241ac53ed747d20342be87d684b0b7e4ec7e0dddb763fba61176e
+Elapsed time to handle boost-variant:wasm32-emscripten-wesnoth-asyncify: 8.53 ms
+Installing 84/140 boost-spirit:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-spirit:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: 07d2dcad4849c697c4090eac98bfc417de18905a0964cb4a470c5e4f4ad6d8c1
+Elapsed time to handle boost-spirit:wasm32-emscripten-wesnoth-asyncify: 27.6 ms
+Installing 85/140 boost-serialization:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-serialization:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: 91ff29d79a31b83d299a3f4f1d1bacbdf295cdd8b3c3f1f7b53fd7e5875f2d1e
+Elapsed time to handle boost-serialization:wasm32-emscripten-wesnoth-asyncify: 12.9 ms
+Installing 86/140 boost-property-tree:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-property-tree:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: f8ec2db7ce20133582af1a47bdc93e0c8fce15a30c24f0545c3c4c2531efaecf
+Elapsed time to handle boost-property-tree:wasm32-emscripten-wesnoth-asyncify: 9.83 ms
+Installing 87/140 boost-tti:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-tti:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: 24d8829f20c678d8ac8404bae9e18ca97f32d4660b47fecba9cfe8cdc8d6bda9
+Elapsed time to handle boost-tti:wasm32-emscripten-wesnoth-asyncify: 10.1 ms
+Installing 88/140 boost-xpressive:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-xpressive:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: e98eabffc9a12efd716f6da77c56896664d2723f7ddb3ca3b8b3346aac3da7a2
+Elapsed time to handle boost-xpressive:wasm32-emscripten-wesnoth-asyncify: 10.5 ms
+Installing 89/140 boost-graph:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-graph:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: 1149ffed5de47832cdb9279ae185b767480a47ceae7bec14b99d4c4fa6f34535
+Elapsed time to handle boost-graph:wasm32-emscripten-wesnoth-asyncify: 12.9 ms
+Installing 90/140 bzip2[core,tool]:wasm32-emscripten-wesnoth-asyncify@1.0.8#6...
+bzip2[core,tool]:wasm32-emscripten-wesnoth-asyncify@1.0.8#6 package ABI: c733f021925003706b04bf16ff891d6f7d08e7f7efc02efafe1343c3d003ce89
+Elapsed time to handle bzip2:wasm32-emscripten-wesnoth-asyncify: 9.85 ms
+Installing 91/140 liblzma:wasm32-emscripten-wesnoth-asyncify@5.8.3...
+liblzma:wasm32-emscripten-wesnoth-asyncify@5.8.3 package ABI: 8e01c9f43ec2cc463ddc25564550578ff54126c27d3f55bbe0b4b000ab94d1d8
+Elapsed time to handle liblzma:wasm32-emscripten-wesnoth-asyncify: 9.14 ms
+Installing 92/140 zlib:wasm32-emscripten-wesnoth-asyncify@1.3.2#2...
+zlib:wasm32-emscripten-wesnoth-asyncify@1.3.2#2 package ABI: 55005fe218e51bbdfce07bb3732784939e3af589c069b8fda29ac4f685b9f723
+Elapsed time to handle zlib:wasm32-emscripten-wesnoth-asyncify: 9.62 ms
+Installing 93/140 zstd:wasm32-emscripten-wesnoth-asyncify@1.5.7...
+zstd:wasm32-emscripten-wesnoth-asyncify@1.5.7 package ABI: b2e7cb5070f298678ed0171fcc74620735ed248261df2f96569a966090048c53
+Elapsed time to handle zstd:wasm32-emscripten-wesnoth-asyncify: 9.19 ms
+Installing 94/140 boost-iostreams[bzip2,core,lzma,zlib,zstd]:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-iostreams[bzip2,core,lzma,zlib,zstd]:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: b8f8ba92425c120270c28c13158f1c8a6b716aeda4b41d6520c9aeacf3478de6
+Elapsed time to handle boost-iostreams:wasm32-emscripten-wesnoth-asyncify: 11.9 ms
+Installing 95/140 libiconv:wasm32-emscripten-wesnoth-asyncify@1.19...
+libiconv:wasm32-emscripten-wesnoth-asyncify@1.19 package ABI: a526aa94def294758e0a23fc67f617cc415caf3d4ad6076e6682bfc71b928fe5
+Elapsed time to handle libiconv:wasm32-emscripten-wesnoth-asyncify: 9.49 ms
+Installing 96/140 boost-locale[core,icu]:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-locale[core,icu]:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: dfd21b78948d4a23bb9716e1da7feec5d568ab6682f7ed8a3c8ce9b468c17187
+Elapsed time to handle boost-locale:wasm32-emscripten-wesnoth-asyncify: 11.5 ms
+Installing 97/140 boost-logic:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-logic:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: d63ec25c928bc9db4cde7d6fcbb4b57853d65bf9c7f1cf1fec0e7c88b1fa2688
+Elapsed time to handle boost-logic:wasm32-emscripten-wesnoth-asyncify: 9.63 ms
+Installing 98/140 boost-multi-array:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-multi-array:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: 31b92e2ecc3eb6675934b176dacd3fdab88ad54f809864024ec130e26becb47f
+Elapsed time to handle boost-multi-array:wasm32-emscripten-wesnoth-asyncify: 10.1 ms
+Installing 99/140 boost-process:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-process:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: d97177c8c010966090ea9fde93df0dc0ac29d568cfa3e2c5cb30ac710bbe43a2
+Elapsed time to handle boost-process:wasm32-emscripten-wesnoth-asyncify: 13.6 ms
+Installing 100/140 boost-program-options:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-program-options:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: 2bf537a3c54369d99e78a7501e195f0f969e140218387471260a31fc55710926
+Elapsed time to handle boost-program-options:wasm32-emscripten-wesnoth-asyncify: 10.8 ms
+Installing 101/140 boost-ptr-container:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-ptr-container:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: 82ae3d08259a69050c7922d0b0fe645c62cf602a0221921659fc5071868beba6
+Elapsed time to handle boost-ptr-container:wasm32-emscripten-wesnoth-asyncify: 11.4 ms
+Installing 102/140 boost-scope-exit:wasm32-emscripten-wesnoth-asyncify@1.92.0...
+boost-scope-exit:wasm32-emscripten-wesnoth-asyncify@1.92.0 package ABI: a52892f5e52c7057c325f7ed5de624d91fd6aa7de31d6c4622408a40000d9ed4
+Elapsed time to handle boost-scope-exit:wasm32-emscripten-wesnoth-asyncify: 12.1 ms
+Installing 103/140 brotli:wasm32-emscripten-wesnoth-asyncify@1.2.0...
+brotli:wasm32-emscripten-wesnoth-asyncify@1.2.0 package ABI: da93a4b8d11f2c6f24eb612b1fed5b59f59b8f98c04a03e28a30513b978173e0
+Elapsed time to handle brotli:wasm32-emscripten-wesnoth-asyncify: 11 ms
+Installing 104/140 dirent:wasm32-emscripten-wesnoth-asyncify@1.26...
+dirent:wasm32-emscripten-wesnoth-asyncify@1.26 package ABI: 1ca64c8fa95bd2d65a81b767342c1158fd643f8ffc1472b4cac450bb0cc4cfc6
+Elapsed time to handle dirent:wasm32-emscripten-wesnoth-asyncify: 11.4 ms
+Installing 105/140 expat:wasm32-emscripten-wesnoth-asyncify@2.8.3...
+expat:wasm32-emscripten-wesnoth-asyncify@2.8.3 package ABI: 64d01cb71a74c2fb78de1cbcf5dc869e00c9416769f0df602bec7446d1c5bbf5
+Elapsed time to handle expat:wasm32-emscripten-wesnoth-asyncify: 11.5 ms
+Installing 106/140 libpng:wasm32-emscripten-wesnoth-asyncify@1.6.58...
+libpng:wasm32-emscripten-wesnoth-asyncify@1.6.58 package ABI: 53d39ba8ed0619e569135df637a060316f555ed5383039b30c8569e7446eb8c3
+Elapsed time to handle libpng:wasm32-emscripten-wesnoth-asyncify: 11.1 ms
+Installing 107/140 freetype[brotli,bzip2,core,png,zlib]:wasm32-emscripten-wesnoth-asyncify@2.14.3...
+freetype[brotli,bzip2,core,png,zlib]:wasm32-emscripten-wesnoth-asyncify@2.14.3 package ABI: 83128a0ad71ec03977d83612d8934f2e5fb3a24e6866476fa03c4382077a057e
+Elapsed time to handle freetype:wasm32-emscripten-wesnoth-asyncify: 12 ms
+Installing 108/140 gperf:x64-linux@3.3...
+gperf:x64-linux@3.3 package ABI: 51e15a960d57e608f842d80882e7e0c33a916d3c8e87c3403b6557a0c0e8d30c
+Elapsed time to handle gperf:x64-linux: 2.72 ms
+Installing 109/140 libuuid:wasm32-emscripten-wesnoth-asyncify@1.0.3#17...
+libuuid:wasm32-emscripten-wesnoth-asyncify@1.0.3#17 package ABI: 94cbe15f2cf7032ea0778ea07ed0cf649adaa514cdfcdd568c85618878e0ffc7
+Elapsed time to handle libuuid:wasm32-emscripten-wesnoth-asyncify: 9.83 ms
+Installing 110/140 vcpkg-tool-meson:x64-linux@1.9.0#10...
+vcpkg-tool-meson:x64-linux@1.9.0#10 package ABI: 966a2c4c67fdb0f1ec8066323d380a88d8dba4eba42f5bfeb921da3786f49c1b
+Elapsed time to handle vcpkg-tool-meson:x64-linux: 2.74 ms
+Installing 111/140 fontconfig[core,iconv]:wasm32-emscripten-wesnoth-asyncify@2.17.1#2...
+fontconfig[core,iconv]:wasm32-emscripten-wesnoth-asyncify@2.17.1#2 package ABI: 7654ff487d0efa5ccdd238d130d07c66f6cc6d6d84707379a651dbbd18eef0bd
+Elapsed time to handle fontconfig:wasm32-emscripten-wesnoth-asyncify: 11.8 ms
+Installing 112/140 gettext-libintl:x64-linux@0.22.5#4...
+gettext-libintl:x64-linux@0.22.5#4 package ABI: 0b33b0059bab913ba3561c7f67df8d8bb537ef79255b971111572c39ea5692b4
+Elapsed time to handle gettext-libintl:x64-linux: 2.9 ms
+Installing 113/140 libiconv:x64-linux@1.19...
+libiconv:x64-linux@1.19 package ABI: d3423f0869fc1961c53fb42e3b15d0daf9070e6d7ee37494e1c2ac47f3b2c222
+Elapsed time to handle libiconv:x64-linux: 2.6 ms
+Installing 114/140 gettext[core,tools]:x64-linux@0.22.5#4...
+gettext[core,tools]:x64-linux@0.22.5#4 package ABI: 60365af8181c010dcd0a8efb5ef67fe4587437bec4d81cce010e4ddd3d71e91c
+Elapsed time to handle gettext:x64-linux: 6.62 ms
+Installing 115/140 gettext-libintl:wasm32-emscripten-wesnoth-asyncify@0.22.5#4...
+gettext-libintl:wasm32-emscripten-wesnoth-asyncify@0.22.5#4 package ABI: 498ccf362c421ba63af5bdb8058d1d5eb8bb698482201e2709d7d58d0a3f5947
+Elapsed time to handle gettext-libintl:wasm32-emscripten-wesnoth-asyncify: 10.6 ms
+Installing 116/140 libffi:wasm32-emscripten-wesnoth-asyncify@3.8.0...
+libffi:wasm32-emscripten-wesnoth-asyncify@3.8.0 package ABI: 64508431ed6407ea621d52505693342af4e46a81e88980dddbc66fd686bbc7b7
+Elapsed time to handle libffi:wasm32-emscripten-wesnoth-asyncify: 10.6 ms
+Installing 117/140 pcre2[core,platform-default-features]:wasm32-emscripten-wesnoth-asyncify@10.47#1...
+pcre2[core,platform-default-features]:wasm32-emscripten-wesnoth-asyncify@10.47#1 package ABI: b88738b995c3fa918d52adda334a44a6304b1a1517208b796bfb18da2508cb78
+Elapsed time to handle pcre2:wasm32-emscripten-wesnoth-asyncify: 12.9 ms
+Installing 118/140 glib:wasm32-emscripten-wesnoth-asyncify@2.88.3...
+glib:wasm32-emscripten-wesnoth-asyncify@2.88.3 package ABI: afd7f6053f20304b2ce74ea34d1a9d345e8c65a0320ed25a3a91e4dbb5a27f7a
+Elapsed time to handle glib:wasm32-emscripten-wesnoth-asyncify: 25.8 ms
+Installing 119/140 pixman:wasm32-emscripten-wesnoth-asyncify@0.46.4#1...
+pixman:wasm32-emscripten-wesnoth-asyncify@0.46.4#1 package ABI: 23cd796a49e758ffc80e722b8a322f4af66a37a686b291b8bba3feb4e0a745cd
+Elapsed time to handle pixman:wasm32-emscripten-wesnoth-asyncify: 11.5 ms
+Installing 120/140 pthreads:wasm32-emscripten-wesnoth-asyncify@3.0.0#14...
+pthreads:wasm32-emscripten-wesnoth-asyncify@3.0.0#14 package ABI: be1195f5044e595a89ea1737b9f5bb9efc6eb481b51ca055d3cd857601f5968b
+Elapsed time to handle pthreads:wasm32-emscripten-wesnoth-asyncify: 11.2 ms
+Installing 121/140 pthread:wasm32-emscripten-wesnoth-asyncify@3.0.0#2...
+pthread:wasm32-emscripten-wesnoth-asyncify@3.0.0#2 package ABI: 669d2cfbb360212033ff30d03f0961c0f700edcd2613d2e4550fd421ece339f6
+Elapsed time to handle pthread:wasm32-emscripten-wesnoth-asyncify: 11.3 ms
+Installing 122/140 cairo[core,fontconfig,freetype,gobject]:wasm32-emscripten-wesnoth-asyncify@1.18.4#1...
+cairo[core,fontconfig,freetype,gobject]:wasm32-emscripten-wesnoth-asyncify@1.18.4#1 package ABI: 1e99a8c051ccfbb99da4813fc344852235e2aa9d95746847e79f86c07e68b571
+Elapsed time to handle cairo:wasm32-emscripten-wesnoth-asyncify: 12.2 ms
+Installing 123/140 openssl:wasm32-emscripten-wesnoth-asyncify@3.6.4...
+openssl:wasm32-emscripten-wesnoth-asyncify@3.6.4 package ABI: fe59457eeb005a9cf4fb819cdb6ae66d3067d41bb840cd8bceabf9ac5415294e
+Elapsed time to handle openssl:wasm32-emscripten-wesnoth-asyncify: 14 ms
+Installing 124/140 curl[core,openssl]:wasm32-emscripten-wesnoth-asyncify@8.22.0...
+curl[core,openssl]:wasm32-emscripten-wesnoth-asyncify@8.22.0 package ABI: 71055409440780896dacdcf0f6eca7b1750c20ffed4e41d3a09e982713848c66
+Elapsed time to handle curl:wasm32-emscripten-wesnoth-asyncify: 12.1 ms
+Installing 125/140 dirent:x64-linux@1.26...
+dirent:x64-linux@1.26 package ABI: 86cd96e3c66d8b482d12c2e45f2e408411089b1eecef979fb6ec68617c54838c
+Elapsed time to handle dirent:x64-linux: 2.99 ms
+Installing 126/140 fribidi:x64-linux@1.0.16...
+fribidi:x64-linux@1.0.16 package ABI: 0837f8db449168b4c849be8954fc04a54597e6bd5f070b330e561baed106858a
+Elapsed time to handle fribidi:x64-linux: 3.39 ms
+Installing 127/140 fribidi:wasm32-emscripten-wesnoth-asyncify@1.0.16...
+fribidi:wasm32-emscripten-wesnoth-asyncify@1.0.16 package ABI: 70121fb46356fe773868e6b463e1cd29b1f2eef48c5b42027486c93cffd82bca
+Elapsed time to handle fribidi:wasm32-emscripten-wesnoth-asyncify: 11 ms
+Installing 128/140 libffi:x64-linux@3.8.0...
+libffi:x64-linux@3.8.0 package ABI: a629a7727599a4cfa714c52c3276d94abde1ae47ce9adfa6e3c7812537f7b302
+Elapsed time to handle libffi:x64-linux: 3.3 ms
+Installing 129/140 pcre2[core,jit,platform-default-features]:x64-linux@10.47#1...
+pcre2[core,jit,platform-default-features]:x64-linux@10.47#1 package ABI: 2d9edc5f4cfa65ad99df40dfa5a2057d8ef632087c257cefb80134c8f82155f0
+Elapsed time to handle pcre2:x64-linux: 5.34 ms
+Installing 130/140 zlib:x64-linux@1.3.2#2...
+zlib:x64-linux@1.3.2#2 package ABI: 8daf6e2ca49b8cfbc43141bdc85c5b9ec73161874f5b3ae03371781fbceb52c5
+Elapsed time to handle zlib:x64-linux: 3.42 ms
+Installing 131/140 glib:x64-linux@2.88.3...
+glib:x64-linux@2.88.3 package ABI: c970eee8e1644f1995f9eee1e184bb0d3e0699e1fe77b6effbcf01be0c9a9d53
+Elapsed time to handle glib:x64-linux: 18.1 ms
+Installing 132/140 harfbuzz[core,freetype]:wasm32-emscripten-wesnoth-asyncify@14.4.0...
+harfbuzz[core,freetype]:wasm32-emscripten-wesnoth-asyncify@14.4.0 package ABI: e98d3934a7a5c215268607ae9f28bdc0731fa78d08c84ed8353c73e79f673d81
+Elapsed time to handle harfbuzz:wasm32-emscripten-wesnoth-asyncify: 12.2 ms
+Installing 133/140 libjpeg-turbo:wasm32-emscripten-wesnoth-asyncify@3.2.0...
+libjpeg-turbo:wasm32-emscripten-wesnoth-asyncify@3.2.0 package ABI: d3eb7dbd9db9ed7d827bb3036f9205b7ad78a785aed9d950b3a50cf86610190e
+Elapsed time to handle libjpeg-turbo:wasm32-emscripten-wesnoth-asyncify: 11.4 ms
+Installing 134/140 libogg:wasm32-emscripten-wesnoth-asyncify@1.3.6#1...
+libogg:wasm32-emscripten-wesnoth-asyncify@1.3.6#1 package ABI: 58111e798639d78972ebcdd6cc6ee2ba757d0e56a364715d3c72ef2d0d4b7cd5
+Elapsed time to handle libogg:wasm32-emscripten-wesnoth-asyncify: 11.5 ms
+Installing 135/140 libvorbis:wasm32-emscripten-wesnoth-asyncify@1.3.7#4...
+libvorbis:wasm32-emscripten-wesnoth-asyncify@1.3.7#4 package ABI: 17ce3aa53bc1b60ba04567d518fe00379e0e4da85be607426cb0ad35f5afda98
+Elapsed time to handle libvorbis:wasm32-emscripten-wesnoth-asyncify: 11.4 ms
+Installing 136/140 libwebp[core,libwebpmux,nearlossless]:wasm32-emscripten-wesnoth-asyncify@1.6.0#3...
+libwebp[core,libwebpmux,nearlossless]:wasm32-emscripten-wesnoth-asyncify@1.6.0#3 package ABI: f1cf83ed0b8d68ccaa9f802ef6cda1b34caa9b7a30b088c890f06d0e3e2086ae
+Elapsed time to handle libwebp:wasm32-emscripten-wesnoth-asyncify: 12.2 ms
+Installing 137/140 pango:wasm32-emscripten-wesnoth-asyncify@1.58.0...
+pango:wasm32-emscripten-wesnoth-asyncify@1.58.0 package ABI: 1a38cf5283b73cf5022ba848bed42636d9519aa12f0fb530e8e279930f376596
+Elapsed time to handle pango:wasm32-emscripten-wesnoth-asyncify: 12.2 ms
+Installing 138/140 sdl3:wasm32-emscripten-wesnoth-asyncify@3.4.16...
+sdl3:wasm32-emscripten-wesnoth-asyncify@3.4.16 package ABI: b54d59b2ddab0c4db7abb09dca15fc96b902690224c0317a23ed0452443fc097
+Elapsed time to handle sdl3:wasm32-emscripten-wesnoth-asyncify: 12.7 ms
+Installing 139/140 sdl3-image[core,jpeg,png,webp]:wasm32-emscripten-wesnoth-asyncify@3.4.4#1...
+sdl3-image[core,jpeg,png,webp]:wasm32-emscripten-wesnoth-asyncify@3.4.4#1 package ABI: a579bf367a6872649e4db787e3ae223fda8dda224276c86a31b5121409c16dbf
+Elapsed time to handle sdl3-image:wasm32-emscripten-wesnoth-asyncify: 11.7 ms
+Installing 140/140 sdl3-mixer[core,libvorbis]:wasm32-emscripten-wesnoth-asyncify@3.2.4...
+sdl3-mixer[core,libvorbis]:wasm32-emscripten-wesnoth-asyncify@3.2.4 package ABI: 6f1fd6563991d2f92495bf5547f8d9f8a83d1a2789e2e52438f4840a1fdbf883
+Elapsed time to handle sdl3-mixer:wasm32-emscripten-wesnoth-asyncify: 11.3 ms
+Total install time: 1.3 s
+RESULTS
+  boost-uninstall:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 711 us
+  vcpkg-cmake:x64-linux: SUCCEEDED: 622 us
+  vcpkg-cmake-config:x64-linux: SUCCEEDED: 564 us
+  vcpkg-boost:x64-linux: SUCCEEDED: 607 us
+  boost-cmake:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 719 us
+  boost-headers:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 788 us
+  boost-config:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 5.16 ms
+  boost-assert:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 929 us
+  boost-throw-exception:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 1e+03 us
+  boost-array:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 940 us
+  boost-core:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 2.05 ms
+  boost-bind:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 1.11 ms
+  boost-preprocessor:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 6.64 ms
+  boost-type-traits:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 4.58 ms
+  boost-concept-check:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 1.73 ms
+  boost-smart-ptr:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 2.34 ms
+  boost-tuple:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 1.6 ms
+  boost-exception:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 1.85 ms
+  boost-function:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 1.71 ms
+  boost-detail:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 1.89 ms
+  boost-mp11:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 2.03 ms
+  boost-describe:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 2.17 ms
+  boost-container-hash:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 2.05 ms
+  boost-predef:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 4.17 ms
+  boost-io:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 2.01 ms
+  boost-utility:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 2.19 ms
+  boost-mpl:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 18 ms
+  boost-function-types:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 3.8 ms
+  boost-typeof:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 3.12 ms
+  boost-fusion:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 18.9 ms
+  boost-optional:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 4.48 ms
+  boost-iterator:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 4.44 ms
+  boost-conversion:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 4.04 ms
+  vcpkg-cmake-get-vars:x64-linux: SUCCEEDED: 1.23 ms
+  vcpkg-make:x64-linux: SUCCEEDED: 1.3 ms
+  icu:x64-linux: SUCCEEDED: 6.14 ms
+  icu:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 8.22 ms
+  boost-regex:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 5.12 ms
+  boost-range:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 6.42 ms
+  boost-unordered:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 5.11 ms
+  boost-algorithm:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 5.53 ms
+  boost-align:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 4.85 ms
+  boost-type-index:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 4.45 ms
+  boost-any:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 5.64 ms
+  boost-move:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 5.09 ms
+  boost-intrusive:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 6.08 ms
+  boost-container:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 7.16 ms
+  boost-lexical-cast:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 5.16 ms
+  boost-numeric-conversion:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 5.17 ms
+  boost-static-assert:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 5.08 ms
+  boost-tokenizer:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 5.23 ms
+  boost-winapi:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 6.85 ms
+  boost-date-time:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 6.32 ms
+  boost-compat:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 5.21 ms
+  boost-variant2:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 5.29 ms
+  boost-system:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 6.23 ms
+  boost-asio:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 15.5 ms
+  boost-atomic:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 8.07 ms
+  boost-lambda:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 5.88 ms
+  boost-integer:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 5.97 ms
+  boost-multi-index:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 7.3 ms
+  boost-bimap:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 7.55 ms
+  boost-charconv:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 6.47 ms
+  boost-ratio:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 6.24 ms
+  boost-chrono:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 7.24 ms
+  boost-circular-buffer:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 283 ms
+  boost-dynamic-bitset:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 6.42 ms
+  boost-endian:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 6.27 ms
+  boost-scope:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 6.61 ms
+  boost-filesystem:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 6.76 ms
+  boost-foreach:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 6.51 ms
+  boost-format:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 6.4 ms
+  boost-functional:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 6.49 ms
+  boost-random:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 8.61 ms
+  boost-math:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 14.9 ms
+  boost-multiprecision:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 8.62 ms
+  boost-parameter:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 8.37 ms
+  boost-property-map:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 7.32 ms
+  boost-proto:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 9.32 ms
+  boost-phoenix:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 13.6 ms
+  boost-pool:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 7.94 ms
+  boost-thread:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 10.1 ms
+  boost-variant:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 8.53 ms
+  boost-spirit:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 27.6 ms
+  boost-serialization:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 12.9 ms
+  boost-property-tree:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 9.83 ms
+  boost-tti:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 10.1 ms
+  boost-xpressive:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 10.5 ms
+  boost-graph:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 12.9 ms
+  bzip2:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 9.85 ms
+  liblzma:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 9.14 ms
+  zlib:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 9.62 ms
+  zstd:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 9.19 ms
+  boost-iostreams:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 11.9 ms
+  libiconv:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 9.49 ms
+  boost-locale:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 11.5 ms
+  boost-logic:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 9.63 ms
+  boost-multi-array:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 10.1 ms
+  boost-process:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 13.6 ms
+  boost-program-options:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 10.8 ms
+  boost-ptr-container:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 11.4 ms
+  boost-scope-exit:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 12.1 ms
+  brotli:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 11 ms
+  dirent:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 11.4 ms
+  expat:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 11.5 ms
+  libpng:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 11.1 ms
+  freetype:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 12 ms
+  gperf:x64-linux: SUCCEEDED: 2.72 ms
+  libuuid:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 9.83 ms
+  vcpkg-tool-meson:x64-linux: SUCCEEDED: 2.74 ms
+  fontconfig:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 11.8 ms
+  gettext-libintl:x64-linux: SUCCEEDED: 2.9 ms
+  libiconv:x64-linux: SUCCEEDED: 2.6 ms
+  gettext:x64-linux: SUCCEEDED: 6.62 ms
+  gettext-libintl:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 10.6 ms
+  libffi:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 10.6 ms
+  pcre2:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 12.9 ms
+  glib:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 25.8 ms
+  pixman:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 11.5 ms
+  pthreads:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 11.2 ms
+  pthread:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 11.3 ms
+  cairo:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 12.2 ms
+  openssl:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 14 ms
+  curl:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 12.1 ms
+  dirent:x64-linux: SUCCEEDED: 2.99 ms
+  fribidi:x64-linux: SUCCEEDED: 3.39 ms
+  fribidi:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 11 ms
+  libffi:x64-linux: SUCCEEDED: 3.3 ms
+  pcre2:x64-linux: SUCCEEDED: 5.34 ms
+  zlib:x64-linux: SUCCEEDED: 3.42 ms
+  glib:x64-linux: SUCCEEDED: 18.1 ms
+  harfbuzz:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 12.2 ms
+  libjpeg-turbo:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 11.4 ms
+  libogg:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 11.5 ms
+  libvorbis:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 11.4 ms
+  libwebp:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 12.2 ms
+  pango:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 12.2 ms
+  sdl3:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 12.7 ms
+  sdl3-image:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 11.7 ms
+  sdl3-mixer:wasm32-emscripten-wesnoth-asyncify: SUCCEEDED: 11.3 ms
+
+SUMMARY FOR wasm32-emscripten-wesnoth-asyncify
+  SUCCEEDED: 123
+SUMMARY FOR x64-linux
+  SUCCEEDED: 17
+Installed contents are licensed to you by owners. Microsoft is not responsible for, nor does it grant any licenses to, third-party packages.
+Some packages did not declare an SPDX license. Check the `copyright` file for each package for more information about their licensing.
+Packages installed in this vcpkg installation declare the following licenses:
+(BSD-3-Clause OR GPL-2.0-only)
+(FTL OR GPL-2.0-or-later)
+(LGPL-2.1-only OR MPL-1.1)
+Apache-2.0
+BSD-2-Clause
+BSD-3-Clause
+BSL-1.0
+GPL-3.0-only
+GPL-3.0-or-later
+ICU
+ISC
+LGPL-2.0-or-later
+LGPL-2.1-or-later
+MIT
+MIT-Modern-Variant
+Zlib
+bzip2-1.0.6
+curl
+libpng-2.0
+boost-regex provides CMake targets:
+
+  # this is heuristically generated, and may not be correct
+  find_package(boost_regex CONFIG REQUIRED)
+  target_link_libraries(main PRIVATE Boost::regex)
+
+boost-system provides CMake targets:
+
+  # this is heuristically generated, and may not be correct
+  find_package(boost_system CONFIG REQUIRED)
+  target_link_libraries(main PRIVATE Boost::system)
+
+boost-asio provides CMake targets:
+
+  # this is heuristically generated, and may not be correct
+  find_package(boost_asio CONFIG REQUIRED)
+  target_link_libraries(main PRIVATE Boost::asio)
+
+  find_package(boost_asio_core CONFIG REQUIRED)
+  target_link_libraries(main PRIVATE Boost::asio_core)
+
+  find_package(boost_asio_deadline_timer CONFIG REQUIRED)
+  target_link_libraries(main PRIVATE Boost::asio_deadline_timer)
+
+boost-bimap provides CMake targets:
+
+  # this is heuristically generated, and may not be correct
+  find_package(boost_bimap CONFIG REQUIRED)
+  target_link_libraries(main PRIVATE Boost::bimap)
+
+boost-circular-buffer provides CMake targets:
+
+  # this is heuristically generated, and may not be correct
+  find_package(boost_circular_buffer CONFIG REQUIRED)
+  target_link_libraries(main PRIVATE Boost::circular_buffer)
+
+boost-filesystem provides CMake targets:
+
+  # this is heuristically generated, and may not be correct
+  find_package(boost_filesystem CONFIG REQUIRED)
+  target_link_libraries(main PRIVATE Boost::filesystem)
+
+boost-format provides CMake targets:
+
+  # this is heuristically generated, and may not be correct
+  find_package(boost_format CONFIG REQUIRED)
+  target_link_libraries(main PRIVATE Boost::format)
+
+boost-random provides CMake targets:
+
+  # this is heuristically generated, and may not be correct
+  find_package(boost_random CONFIG REQUIRED)
+  target_link_libraries(main PRIVATE Boost::random)
+
+boost-math provides CMake targets:
+
+  # this is heuristically generated, and may not be correct
+  find_package(boost_math CONFIG REQUIRED)
+  target_link_libraries(main PRIVATE Boost::math)
+
+boost-spirit provides CMake targets:
+
+  # this is heuristically generated, and may not be correct
+  find_package(boost_spirit CONFIG REQUIRED)
+  target_link_libraries(main PRIVATE Boost::spirit)
+
+boost-graph provides CMake targets:
+
+  # this is heuristically generated, and may not be correct
+  find_package(boost_graph CONFIG REQUIRED)
+  target_link_libraries(main PRIVATE Boost::graph)
+
+The package bzip2 is compatible with built-in CMake targets:
+
+    find_package(BZip2 REQUIRED)
+    target_link_libraries(main PRIVATE BZip2::BZip2)
+
+zlib is compatible with built-in CMake targets:
+
+  find_package(ZLIB REQUIRED)
+  target_link_libraries(main PRIVATE ZLIB::ZLIB)
+
+zlib provides pkg-config modules:
+
+  # zlib compression library
+  zlib
+
+boost-iostreams provides CMake targets:
+
+  # this is heuristically generated, and may not be correct
+  find_package(boost_iostreams CONFIG REQUIRED)
+  target_link_libraries(main PRIVATE Boost::iostreams)
+
+boost-locale provides CMake targets:
+
+  # this is heuristically generated, and may not be correct
+  find_package(boost_locale CONFIG REQUIRED)
+  target_link_libraries(main PRIVATE Boost::locale)
+
+boost-logic provides CMake targets:
+
+  # this is heuristically generated, and may not be correct
+  find_package(boost_logic CONFIG REQUIRED)
+  target_link_libraries(main PRIVATE Boost::logic)
+
+boost-multi-array provides CMake targets:
+
+  # this is heuristically generated, and may not be correct
+  find_package(boost_multi_array CONFIG REQUIRED)
+  target_link_libraries(main PRIVATE Boost::multi_array)
+
+boost-process provides CMake targets:
+
+  # this is heuristically generated, and may not be correct
+  find_package(boost_process CONFIG REQUIRED)
+  target_link_libraries(main PRIVATE Boost::process)
+
+boost-program-options provides CMake targets:
+
+  # this is heuristically generated, and may not be correct
+  find_package(boost_program_options CONFIG REQUIRED)
+  target_link_libraries(main PRIVATE Boost::program_options)
+
+boost-ptr-container provides CMake targets:
+
+  # this is heuristically generated, and may not be correct
+  find_package(boost_ptr_container CONFIG REQUIRED)
+  target_link_libraries(main PRIVATE Boost::ptr_container)
+
+boost-scope-exit provides CMake targets:
+
+  # this is heuristically generated, and may not be correct
+  find_package(boost_scope_exit CONFIG REQUIRED)
+  target_link_libraries(main PRIVATE Boost::scope_exit)
+
+fontconfig is compatible with built-in CMake targets:
+
+  find_package(Fontconfig REQUIRED) # since CMake 3.14
+  target_link_libraries(main PRIVATE Fontconfig::Fontconfig)
+
+fontconfig provides pkg-config modules:
+
+  # Font configuration and customization library
+  fontconfig
+
+cairo provides pkg-config modules:
+
+  # Fontconfig font backend for cairo graphics library
+  cairo-fc
+
+  # FreeType font backend for cairo graphics library
+  cairo-ft
+
+  # cairo-gobject for cairo graphics library
+  cairo-gobject
+
+  # PDF surface backend for cairo graphics library
+  cairo-pdf
+
+  # PNG functions for cairo graphics library
+  cairo-png
+
+  # PostScript surface backend for cairo graphics library
+  cairo-ps
+
+  # script surface backend for cairo graphics library
+  cairo-script-interpreter
+
+  # script surface backend for cairo graphics library
+  cairo-script
+
+  # SVG surface backend for cairo graphics library
+  cairo-svg
+
+  # Tee surface backend for cairo graphics library
+  cairo-tee
+
+  # Multi-platform 2D graphics library
+  cairo
+
+openssl is compatible with built-in CMake targets:
+
+  find_package(OpenSSL REQUIRED)
+  target_link_libraries(main PRIVATE OpenSSL::SSL)
+  target_link_libraries(main PRIVATE OpenSSL::Crypto)
+
+curl is compatible with built-in CMake targets:
+
+    find_package(CURL REQUIRED)
+    target_link_libraries(main PRIVATE CURL::libcurl)
+
+libogg provides CMake targets:
+
+  # this is heuristically generated, and may not be correct
+  find_package(Ogg CONFIG REQUIRED)
+  target_link_libraries(main PRIVATE Ogg::ogg)
+
+libogg provides pkg-config modules:
+
+  # ogg is a library for manipulating ogg bitstreams
+  ogg
+
+The package libvorbis provides CMake targets:
+
+    # Vorbis reference encoder and decoder, low-level API
+    find_package(Vorbis CONFIG REQUIRED)
+    target_link_libraries(main PRIVATE Vorbis::vorbis)
+
+    # Audio stream decoding and basic manipulation, high-level API
+    find_package(Vorbis CONFIG REQUIRED)
+    target_link_libraries(main PRIVATE Vorbis::vorbisfile)
+
+    # Convenience API for setting up an encoding environment
+    find_package(Vorbis CONFIG REQUIRED)
+    target_link_libraries(main PRIVATE Vorbis::vorbisenc)
+
+libwebp provides CMake targets:
+
+    find_package(WebP CONFIG REQUIRED)
+    # basic usage
+    target_link_libraries(main PRIVATE WebP::webp WebP::webpdecoder WebP::webpdemux)
+    # for manipulating the WebP graphics format container (port feature libwebpmux)
+    target_link_libraries(main PRIVATE WebP::libwebpmux)
+    # for sharp RGB to YUV conversion
+    target_link_libraries(main PRIVATE WebP::sharpyuv)
+
+pango provides pkg-config modules:
+
+  # Internationalized text handling
+  pango
+
+  # Cairo rendering support for Pango
+  pangocairo
+
+  # Fontconfig support for Pango
+  pangofc
+
+  # FreeType 2.0 and fontconfig font support for Pango
+  pangoft2
+
+  # OpenType font support for Pango (deprecated)
+  pangoot
+
+sdl3 provides CMake targets:
+
+  find_package(SDL3 CONFIG REQUIRED)
+  target_link_libraries(main PRIVATE SDL3::SDL3)
+
+sdl3-image provides CMake targets:
+
+  find_package(SDL3_image CONFIG REQUIRED)
+  target_link_libraries(main PRIVATE $<IF:$<TARGET_EXISTS:SDL3_image::SDL3_image-shared>,SDL3_image::SDL3_image-shared,SDL3_image::SDL3_image-static>)
+
+sdl3-image provides pkg-config modules:
+
+  # image loading library for Simple DirectMedia Layer
+  sdl3-image
+
+sdl3-mixer provides CMake targets:
+
+  find_package(SDL3_mixer CONFIG REQUIRED)
+  target_link_libraries(main PRIVATE $<IF:$<TARGET_EXISTS:SDL3_mixer::SDL3_mixer>,SDL3_mixer::SDL3_mixer,SDL3_mixer::SDL3_mixer-static>)
+
+All requested installations completed successfully in: 1.3 s
