@@ -337,4 +337,6 @@ du -sh "$SITE_DIR"
 if [ -d "$REPO_DIR/web/hex3d" ]; then
 	cp -r "$REPO_DIR/web/hex3d" "$SITE_DIR/hex3d"
 	rm -f "$SITE_DIR/hex3d/shot.py"
+	# browsers keep main.js for a while: tie its address to the commit so a new build is picked up at once
+	sed -i "s|\./main\.js|./main.js?v=$(git -C "$REPO_DIR" rev-parse --short HEAD)|" "$SITE_DIR/hex3d/index.html"
 fi
