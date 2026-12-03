@@ -75,17 +75,16 @@ const DECO = [[1, 4, "tree_single_A"], [2, 10, "tree_single_B"], [6, 10, "tree_s
 // ?style=kaykit shows the earlier modelled tiles instead.
 const PAINTED = new URLSearchParams(location.search).get("style") !== "kaykit";
 let PM = null, HM = null, paintMat = null;
-const paintMats = [], occluders = [], canopyMats = [];
+const paintMats = [], occluders = [], canopyMats = [], paintTints = [];
 const canopyU = { upos: { value: Array.from({ length: 12 }, () => new THREE.Vector3(999, 0, 999)) } };
 const RELIEF = 0;     // flat: the painting already carries its own depth   // world units for the full height range
 if (PAINTED) {
-  PM = await (await fetch("./assets/painted/terrain.json")).json();
-  Object.assign(T, PM.T);
-  const img = new Image(); img.src = "./assets/painted/height.png"; await img.decode();
-  const cv = document.createElement("canvas"); cv.width = img.width; cv.height = img.height;
-  const cx2 = cv.getContext("2d"); cx2.drawImage(img, 0, 0);
-  HM = { w: img.width, h: img.height, d: cx2.getImageData(0, 0, img.width, img.height).data };
-  for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) { const p = hexCenter(c, r); ELEV[key(c, r)] = Math.max(0, heightAt(p.x, p.z)); }
+  // the board is assembled from pieces: the scene of the chosen picture, hex by hex
+  for (const k in T) if (T[k] === "hill" || T[k] === "castle") T[k] = "grass";
+  for (const [c, r] of [[8, 5], [7, 7]]) T[key(c, r)] = "grass";
+  T[key(11, 3)] = "keep"; T[key(10, 3)] = "castle"; T[key(11, 2)] = "castle"; T[key(10, 2)] = "grass";
+  for (const k in ELEV) ELEV[k] = 0;
+  { const a = hexCenter(0, 0), b = hexCenter(W - 1, H - 1); PM = { cx: (a.x + b.x) / 2, cz: (a.z + b.z) / 2, PW: 38, PH: 19 }; }
   DECO.length = 0;
 }
 function heightAt(x, z) {
@@ -119,7 +118,7 @@ view.appendChild(renderer.domElement);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, 0.5, 300);
 const center = hexCenter(W / 2 - 1, H / 2);
-const CAM0 = PAINTED ? { pos: new THREE.Vector3(center.x - 3.5, 13.5, center.z - 3.97), target: new THREE.Vector3(center.x - 3.5, 0, center.z - 4) } : { pos: new THREE.Vector3(center.x - 4, 21, center.z + 19), target: new THREE.Vector3(center.x - 1, 0, center.z + 0.5) };
+const CAM0 = PAINTED ? { pos: new THREE.Vector3(center.x - 1.5, 17, center.z - 0.97), target: new THREE.Vector3(center.x - 1.5, 0, center.z - 1) } : { pos: new THREE.Vector3(center.x - 4, 21, center.z + 19), target: new THREE.Vector3(center.x - 1, 0, center.z + 0.5) };
 camera.position.copy(CAM0.pos);
 
 const controls = new OrbitControls(camera, renderer.domElement);
@@ -195,7 +194,7 @@ function applyTod(i) {
   scene.fog = new THREE.Fog(t.fog, 30, 130);
   scene.environmentIntensity = t.env;
   updateEnv();
-  if (paintMat) paintMat.color.set(t.paint || 0xffffff);
+  for (const u of paintTints) u.value.set(t.paint || 0xffffff);
   for (const m of paintMats) m.color.set(t.paint || 0xffffff);
   for (const m of canopyMats) m.uniforms.tint.value.set(t.paint || 0xffffff);
   document.getElementById("tod").textContent = "Işık: " + t.name;
@@ -388,25 +387,53 @@ async function buildWorld() {
 }
 const clouds = [];
 async function buildPainted() {
-  const mapTex = await new THREE.TextureLoader().loadAsync("./assets/painted/map.jpg");
-  mapTex.colorSpace = THREE.SRGBColorSpace;
-  mapTex.wrapS = mapTex.wrapT = THREE.MirroredRepeatWrapping;
-  mapTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
-  const EXT = 2.2;                                  // painting in the middle, mirrored margins around it
-  const gw = PM.PW * EXT, gh = PM.PH * EXT;
-  const geo = new THREE.PlaneGeometry(gw, gh, 440, 300);
-  geo.rotateX(-Math.PI / 2);
-  const pos = geo.attributes.position, uv = geo.attributes.uv;
-  for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i) + PM.cx, z = pos.getZ(i) + PM.cz;
-    pos.setXYZ(i, x, heightAt(x, z), z);
-    uv.setXY(i, (x - PM.cx) / PM.PW + 0.5, 1 - ((z - PM.cz) / PM.PH + 0.5));
-  }
-  geo.computeVertexNormals();
-  paintMat = new THREE.MeshBasicMaterial({ map: mapTex });
+  const tl0 = new THREE.TextureLoader();
+  const ld = async (f, srgb = true) => { const t = await tl0.loadAsync("./assets/" + f); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping; t.anisotropy = 4; return t; };
+  const [grassT, noiseT, dirtT] = await Promise.all([ld("painted/grass.jpg"), ld("water_noise.jpg", false), ld("dirt_paint.jpg")]);
+  const geo = new THREE.PlaneGeometry(120, 90); geo.rotateX(-Math.PI / 2); geo.translate(PM.cx, 0, PM.cz);
+  const TINT = { value: new THREE.Color(0xffffff) }; paintTints.push(TINT);
+  const VS = "varying vec3 vW; varying vec2 vUv; void main(){ vUv = uv; vW = (modelMatrix * vec4(position,1.0)).xyz; gl_Position = projectionMatrix * viewMatrix * vec4(vW,1.0); }";
+  const OUT = "\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n";
+  // meadow: one grass painting laid out in world space at two scales, with slow light and dark drifts
+  paintMat = new THREE.ShaderMaterial({ uniforms: { g: { value: grassT }, n: { value: noiseT }, tint: TINT }, vertexShader: VS,
+    fragmentShader: `uniform sampler2D g, n; uniform vec3 tint; varying vec3 vW;
+      void main(){ vec2 p = vec2(vW.x, vW.z / ${ZS.toFixed(2)});
+        vec3 c = mix(texture2D(g, p * 0.16).rgb, texture2D(g, p * 0.047 + 0.31).rgb, 0.45);
+        float l = texture2D(n, p * 0.02).r, m = texture2D(n, p * 0.06 + 0.5).r;
+        c *= 0.80 + 0.36 * smoothstep(0.3, 0.7, l); c = mix(c, c * vec3(1.10, 1.02, 0.80), smoothstep(0.5, 0.75, m) * 0.5);
+        gl_FragColor = vec4(c * tint * 0.92, 1.0);${OUT}}` });
   const ground = new THREE.Mesh(geo, paintMat);
   world.add(ground);
   groundMeshes.push(ground);
+  // every hex gets its own slight tone, as on a painted board
+  for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) {
+    const p = hexCenter(c, r), v = rand(), t = T[key(c, r)];
+    const hm = new THREE.Mesh(hiGeo, new THREE.MeshBasicMaterial({ color: t === "forest" ? 0x0a1608 : v < 0.5 ? 0x000000 : 0xfff2c0, transparent: true, opacity: t === "forest" ? 0.38 : Math.abs(v - 0.5) * 0.09, depthWrite: false }));
+    hm.scale.setScalar(1.09); hm.position.set(p.x, 0.012, p.z); world.add(hm);
+  }
+  // rivers and roads are ribbons laid along the hex path, so they wind freely like the painted ones
+  const ribbon = (path, width, y, mat) => {
+    const pts = path.map(h => { const p = hexCenter(h[0], h[1]); return new THREE.Vector3(p.x, y, p.z); });
+    const cv = new THREE.CatmullRomCurve3(pts, false, "catmullrom", 0.5), N = path.length * 14, pos = [], uv = [], idx = [];
+    for (let i = 0; i <= N; i++) {
+      const p = cv.getPoint(i / N), tg = cv.getTangent(i / N), nx = tg.z, nz = -tg.x, nl = Math.hypot(nx, nz) || 1;
+      const w = width * (0.85 + 0.3 * Math.sin(i * 0.23) * Math.sin(i * 0.071));
+      pos.push(p.x + nx / nl * w, y, p.z + nz / nl * w * ZS, p.x - nx / nl * w, y, p.z - nz / nl * w * ZS); uv.push(0, i / 14, 1, i / 14);
+      if (i < N) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+    }
+    const g2 = new THREE.BufferGeometry(); g2.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g2.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g2.setIndex(idx);
+    const m = new THREE.Mesh(g2, mat); m.renderOrder = 1; world.add(m); return m;
+  };
+  const strip = frag => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { n: { value: noiseT }, d: { value: dirtT }, tint: TINT, uTime: shared.uTime }, vertexShader: VS,
+    fragmentShader: `uniform sampler2D n, d; uniform vec3 tint; uniform float uTime; varying vec3 vW; varying vec2 vUv;
+      void main(){ vec2 p = vec2(vW.x, vW.z / ${ZS.toFixed(2)}); float e = abs(vUv.x - 0.5) * 2.0; float wob = texture2D(n, p * 0.35).r - 0.5; ${frag} gl_FragColor = vec4(c * tint, a);${OUT}}` });
+  // earthy banks first, then the water: blue-grey, with pale ripples drifting downstream
+  ribbon(RIVER, 0.78, 0.016, strip(`vec3 c = texture2D(d, p * 0.2).rgb * vec3(0.42, 0.36, 0.26); float a = (1.0 - smoothstep(0.62, 0.98, e + wob * 0.3)) * 0.95;`));
+  ribbon(RIVER, 0.56, 0.02, strip(`float f1 = texture2D(n, vec2(vUv.x * 0.9 + wob * 0.2, vUv.y * 0.35 - uTime * 0.05)).r, f2 = texture2D(n, vec2(vUv.x * 2.1, vUv.y * 0.8 - uTime * 0.09) + 0.4).r;
+      vec3 c = mix(vec3(0.07, 0.13, 0.20), vec3(0.20, 0.33, 0.44), smoothstep(0.3, 0.75, f1));
+      c += vec3(0.55, 0.62, 0.66) * smoothstep(0.60, 0.74, f2) * (0.35 + 0.65 * smoothstep(0.5, 0.95, e));
+      c *= 1.0 - 0.35 * smoothstep(0.75, 1.0, e); float a = 1.0 - smoothstep(0.86, 1.0, e + wob * 0.25);`));
+  ribbon([[-2, 7], [-1, 7], [0, 7], ...ROAD], 0.3, 0.024, strip(`vec3 c = texture2D(d, p * 0.3).rgb * vec3(0.62, 0.52, 0.38); float a = (1.0 - smoothstep(0.45, 1.0, e + wob * 0.6)) * 0.9;`));
   // units and clouds still cast shadows onto the painting
   const shadow = new THREE.Mesh(geo, new THREE.ShadowMaterial({ opacity: 0.38, color: 0x2a1a08, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
   shadow.receiveShadow = true;
@@ -419,7 +446,7 @@ async function buildPainted() {
   }
   // cut-out pieces standing on the ground: leaned like the figures, so the depth
   // buffer sorts them and a unit can walk behind a tree or a house
-  const names = ["rpine1", "rpine2", "rpine3", "hamlet", "donjon"];
+  const names = ["rpine1", "rpine2", "rpine3", "hamlet", "donjon", "g_bridge", "crag1", "crag2", "mound"];
   for (const n of ["rring"]) for (let k = 0; k < 6; k++) names.push(n + "_" + k);
   const tl = new THREE.TextureLoader(), SP = {};
   await Promise.all(names.map(async n => { const t = await tl.loadAsync("./assets/painted/sprites/" + n + ".png"); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; SP[n] = { t, ar: t.image.width / t.image.height }; }));
@@ -433,17 +460,24 @@ async function buildPainted() {
     if (fade) occluders.push({ q, m, x, z, w, d: h * 0.81 });
     return q;
   };
+  // pieces that lie on the ground (bridge, bare earth) are flat decals: units walk over them
+  const flat = (n, x, z, w, op) => { const g = new THREE.PlaneGeometry(w, w / SP[n].ar * 0.9); g.rotateX(-Math.PI / 2);
+    const m = new THREE.MeshBasicMaterial({ map: SP[n].t, transparent: true, opacity: op, depthWrite: false }); paintMats.push(m);
+    const q = new THREE.Mesh(g, m); q.position.set(x, 0.03, z); q.renderOrder = 1; world.add(q); };
   const isCastle = (c, r) => { const t = T[key(c, r)]; return t === "castle" || t === "keep"; };
   for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) {
     const p = hexCenter(c, r), t = T[key(c, r)];
     if (t === "forest") {
       // a dense stand of conifers, like the forest of the reference picture
-      for (let i = 0; i < 12; i++) { const a = rand() * 6.28, d = Math.sqrt(rand()) * 0.98, k = rand(); stand(k < 0.45 ? "rpine1" : k < 0.75 ? "rpine2" : "rpine3", p.x + Math.cos(a) * d, p.z + Math.sin(a) * d * 0.9 * ZS, k < 0.45 ? 1.25 + rand() * 0.45 : 0.9 + rand() * 0.35); }
+      for (let i = 0; i < 13; i++) { const a = rand() * 6.28, d = Math.sqrt(rand()) * 1.05, k = rand(); stand(k < 0.5 ? "rpine1" : k < 0.75 ? "rpine2" : "rpine3", p.x + Math.cos(a) * d, p.z + Math.sin(a) * d * ZS, k < 0.5 ? 1.5 + rand() * 0.6 : 1.1 + rand() * 0.4); }
     }
-    else if (t === "village") stand("hamlet", p.x, p.z + 0.05, 1.45);
+    else if (t === "village") { flat("mound", p.x, p.z + 0.12, 1.7, 0.5); stand("hamlet", p.x, p.z + 0.05, 1.45); }
+    else if (t === "mountain") { const big = rand() < 0.55; stand(big ? "crag1" : "crag2", p.x + (rand() - 0.5) * 0.4, p.z + 0.35, big ? 2.6 + rand() * 0.9 : 1.5 + rand() * 0.4); if (rand() < 0.5) stand("crag2", p.x + (rand() - 0.5), p.z + 0.6, 1.0); }
+    else if (t === "bridge") flat("g_bridge", p.x, p.z + 0.1, 2.3, 1);
     else if (isCastle(c, r)) {
       // Wesnoth castles: each hex is a walled yard; walls stand only on edges that face
       // open country, the keep is walled all round and higher.
+      flat("mound", p.x, p.z + 0.05, 2.4, 0.6);
       const keep = t === "keep", n = "rring", wW = 2 / 0.90, wH = wW / SP[n + "_0"].ar * 1.35, zf = p.z + R * ZS + 0.1;
       for (let k = 0; k < 6; k++) {
         const nb = neighbor(c, r, k), other = nb[0] >= 0 && nb[0] < W && nb[1] >= 0 && nb[1] < H ? T[key(nb[0], nb[1])] : "";
@@ -721,7 +755,7 @@ const postMat = new THREE.ShaderMaterial({
       col = mix(vec3(l), col, ${PAINTED ? '0.94' : '1.12'});
       col += vec3(0.010, 0.006, 0.0) * (1.0 - smoothstep(0.0, 0.25, l));
       // vignette
-      vec2 d = vUv - 0.5; col *= 1.0 - dot(d, d) * 0.55;
+      vec2 d = vUv - 0.5; col *= 1.0 - dot(d, d) * ${PAINTED ? '0.9' : '0.55'};
       gl_FragColor = vec4(col, 1.0);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
@@ -769,13 +803,13 @@ function frame() {
     await buildWorld();
     buildGrid();
     await Promise.all([
-      PAINTED ? addUnit("Knight", 5, 2, 1, "Konrad") : addUnit("Knight", 10, 3, 1, "Konrad"),
-      PAINTED ? addUnit("Knight", 4, 3, 1, "Mızrakçı") : addUnit("Knight", 9, 4, 1, "Mızrakçı"),
-      PAINTED ? addUnit("Mage", 6, 3, 1, "Delfador") : addUnit("Mage", 10, 4, 1, "Delfador"),
-      PAINTED ? addUnit("Rogue_Hooded", 8, 2, 1, "Okçu") : addUnit("Rogue_Hooded", 6, 3, 1, "Okçu"),
-      PAINTED ? addUnit("Barbarian", 8, 11, 2, "Ork Akıncı") : addUnit("Barbarian", 6, 11, 2, "Ork Akıncı"),
-      PAINTED ? addUnit("Rogue_Hooded", 15, 10, 2, "Haydut") : addUnit("Rogue_Hooded", 7, 10, 2, "Haydut"),
-      PAINTED ? addUnit("Barbarian", 1, 9, 2, "Ork Savaşçı") : addUnit("Barbarian", 12, 9, 2, "Ork Savaşçı"),
+      addUnit("Knight", 10, 3, 1, "Konrad"),
+      addUnit("Knight", 9, 4, 1, "Mızrakçı"),
+      addUnit("Mage", 10, 4, 1, "Delfador"),
+      addUnit("Rogue_Hooded", 6, 3, 1, "Okçu"),
+      addUnit("Barbarian", 6, 11, 2, "Ork Akıncı"),
+      addUnit("Rogue_Hooded", 7, 10, 2, "Haydut"),
+      addUnit("Barbarian", 12, 9, 2, "Ork Savaşçı"),
     ]);
   } catch (e) {
     document.getElementById("loading").textContent = "Yükleme hatası: " + e.message;
