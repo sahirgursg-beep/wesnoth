@@ -108,37 +108,44 @@ function hi(cells, mat) { for (const [c, r] of cells) { const m = new THREE.Mesh
 const SPR = "./assets/painted/sprites/";
 // hp, attack = [damage, strikes], optional ranged = [damage, strikes]
 const KINDS = {
-  konrad: { file: "v_konrad", h: 1.25, name: "Konrad", mp: 6, hp: 38, melee: [7, 3], hero: true, align: 1 },
-  delfador: { file: "v_delfador", h: 1.2, name: "Delfador", mp: 5, hp: 60, melee: [8, 2], ranged: [12, 4], hero: true, align: 0 },
-  spear: { file: "v_spear", h: 1.2, name: "Mızrakçılar", mp: 5, hp: 36, melee: [7, 3], cost: 14, align: 1 },
-  archer: { file: "v_archer", h: 1.05, name: "Okçular", mp: 6, hp: 29, melee: [5, 2], ranged: [5, 4], cost: 17, align: 0 },
-  orc: { file: "v_orc", h: 1.0, name: "Akıncılar", mp: 5, hp: 38, melee: [9, 2], cost: 12, align: -1 },
-  orc2: { file: "v_orc2", h: 0.95, name: "Ağır Piyade", mp: 4, hp: 44, melee: [11, 2], cost: 19, align: -1 },
-  bandit: { file: "v_bandit", h: 1.05, name: "Haydutlar", mp: 5, hp: 32, melee: [5, 4], cost: 13, align: -1 },
+  konrad: { files: ["v_konrad", "konrad2", "konrad3"], h: 1.25, ranks: ["Konrad", "Komutan Konrad", "Lord Konrad"], mp: 6, hp: 38, melee: [7, 3], hero: true, align: 1 },
+  delfador: { files: ["v_delfador"], h: 1.2, ranks: ["Delfador", "Başbüyücü Delfador"], mp: 5, hp: 60, melee: [8, 2], ranged: [12, 4], hero: true, align: 0 },
+  ethiliel: { files: ["ethiliel"], h: 1.2, ranks: ["Ethiliel"], mp: 5, hp: 42, melee: [5, 2], ranged: [7, 3], hero: true, align: 0 },
+  galdrad: { files: ["galdrad"], h: 1.2, ranks: ["Galdrad"], mp: 5, hp: 52, melee: [9, 4], hero: true, align: 0 },
+  elf: { files: ["elf1", "elf2", "elf3"], thin: ["elf1h", "elf1f"], h: 1.15, ranks: ["Elf Savaşçılar", "Elf Kahramanlar", "Elf Şampiyonlar"], mp: 5, hp: 33, melee: [5, 4], ranged: [3, 3], cost: 14, align: 0 },
+  elfbow: { files: ["elfbow1", "elfbow2", "elfbow3"], thin: ["elfbow1h", "elfbow1f"], h: 1.1, ranks: ["Elf Okçular", "Elf Korucular", "Elf Nişancılar"], mp: 6, hp: 29, melee: [5, 2], ranged: [5, 4], cost: 17, align: 0 },
+  hsp: { files: ["hsp1", "hsp2", "hsp3"], thin: ["hsp1h", "hsp1f"], h: 1.15, ranks: ["Mızrakçılar", "Kılıç Ustaları", "Kraliyet Muhafızları"], mp: 5, hp: 36, melee: [7, 3], cost: 14, align: 1 },
+  hhv: { files: ["hhv1", "hhv2", "hhv3"], thin: ["hhv1h", "hhv1f"], h: 1.1, ranks: ["Ağır Piyade", "Şok Birliği", "Demir Yumruklar"], mp: 4, hp: 38, melee: [11, 2], cost: 19, align: 1 },
+  hbw: { files: ["hbw1", "hbw2", "hbw3"], thin: ["hbw1h", "hbw1f"], h: 1.1, ranks: ["Okçular", "Uzun Yaycılar", "Usta Yaycılar"], mp: 5, hp: 33, melee: [4, 2], ranged: [6, 3], cost: 14, align: 1 },
 };
-// every squad advances as a whole: a new name and stronger arms at each level
-const RANKS = { konrad: ["Konrad", "Komutan Konrad", "Lord Konrad"], delfador: ["Delfador", "Başbüyücü Delfador"], spear: ["Mızrakçılar", "Kılıç Ustaları", "Kraliyet Muhafızları"], archer: ["Okçular", "Uzun Yaycılar", "Usta Yaycılar"],
-  elf: ["Elf Savaşçılar", "Elf Kahramanlar", "Elf Şampiyonlar"], elfbow: ["Elf Okçular", "Elf Korucular", "Elf Nişancılar"], orc: ["Akıncılar", "Savaşçılar", "Savaş Beyleri"], orc2: ["Ağır Piyade", "Şok Birliği", "Demir Yumruklar"], bandit: ["Haydutlar", "Eşkıyalar", "Soyguncu Beyleri"] };
 const texCache = {};
 const tex = f => texCache[f] || (texCache[f] = loader.loadAsync(SPR + f + ".png").then(t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }));
 const units = [];
 const unitAt = (c, r) => units.find(u => u.c === c && u.r === r);
-const BODY_FS = "uniform sampler2D map; uniform float sink, dim, flash; varying vec2 vUv; void main(){ vec4 c = texture2D(map, vUv); c.a *= smoothstep(sink - 0.04, sink + 0.04, vUv.y); if (c.a < 0.02) discard; c.rgb *= 1.0 - dim * 0.45; c.rgb = mix(c.rgb, vec3(1.0, 0.25, 0.15), flash * 0.6); gl_FragColor = c;\n#include <colorspace_fragment>\n}";
-async function addUnit(kind, c, r, side, opts = {}) {
-  const k = KINDS[kind], t = await tex(k.file), h = k.h * (opts.leader ? 1.12 : 1), w = h * t.image.width / t.image.height;
-  const holder = new THREE.Group();
+// the picture of a unit follows its state: fewer soldiers as it weakens, finer arms as it advances
+function spriteOf(u) { const k = KINDS[u.kind], f = u.hp / u.maxHp; if (u.level === 1 && k.thin && f <= 0.66) return [k.thin[f <= 0.33 ? 1 : 0], k.h * (f <= 0.33 ? 0.82 : 0.92)]; return [k.files[Math.min(u.level, k.files.length) - 1], k.h * (1 + 0.06 * (Math.min(u.level, k.files.length) - 1)) * (u.leader ? 1.1 : 1)]; }
+async function dress(u) {
+  const [file, h] = spriteOf(u); if (u.file === file) return; u.file = file;
+  const t = await tex(file); if (u.file !== file) return;
+  const w = h * t.image.width / t.image.height, g = new THREE.PlaneGeometry(w, h); g.rotateX(-Math.PI / 2); g.translate(0, 0, -h / 2);
+  u.body.geometry.dispose(); u.body.geometry = g; u.body.material.uniforms.map.value = t;
   const sg = new THREE.BufferGeometry();
   sg.setAttribute("position", new THREE.Float32BufferAttribute([-w / 2, 0, 0, w / 2, 0, 0, w / 2 + h * 0.6, 0, h * 0.2, -w / 2 + h * 0.6, 0, h * 0.2], 3));
   sg.setAttribute("uv", new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1], 2)); sg.setIndex([0, 2, 1, 0, 3, 2]);
-  const sh = new THREE.Mesh(sg, new THREE.MeshBasicMaterial({ map: t, color: 0x0a0f05, transparent: true, opacity: 0.4, depthTest: false, side: THREE.DoubleSide })); sh.renderOrder = 3; sh.position.z = 0.28;
+  u.sh.geometry.dispose(); u.sh.geometry = sg; u.sh.material.map = t; u.sh.material.needsUpdate = true;
+}
+const BODY_FS = "uniform sampler2D map; uniform float sink, dim, flash; varying vec2 vUv; void main(){ vec4 c = texture2D(map, vUv); c.a *= smoothstep(sink - 0.04, sink + 0.04, vUv.y); if (c.a < 0.02) discard; c.rgb *= 1.0 - dim * 0.45; c.rgb = mix(c.rgb, vec3(1.0, 0.25, 0.15), flash * 0.6); gl_FragColor = c;\n#include <colorspace_fragment>\n}";
+async function addUnit(kind, c, r, side, opts = {}) {
+  const k = KINDS[kind];
+  const holder = new THREE.Group();
+  const blank = new THREE.PlaneGeometry(0.01, 0.01);
+  const sh = new THREE.Mesh(blank.clone(), new THREE.MeshBasicMaterial({ color: 0x0a0f05, transparent: true, opacity: 0.4, depthTest: false, side: THREE.DoubleSide })); sh.renderOrder = 3; sh.position.z = 0.28;
   const ring = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.68, 48), new THREE.MeshBasicMaterial({ color: 0xffd060, transparent: true, opacity: 0, depthTest: false }));
   ring.rotation.x = -Math.PI / 2; ring.scale.y = ZS; ring.renderOrder = 3;
   const rip = new THREE.Mesh(new THREE.RingGeometry(0.5, 0.56, 40), new THREE.MeshBasicMaterial({ color: 0xe8f4f8, transparent: true, opacity: 0, depthTest: false }));
   rip.rotation.x = -Math.PI / 2; rip.position.z = 0.12; rip.renderOrder = 3;
-  const g = new THREE.PlaneGeometry(w, h); g.rotateX(-Math.PI / 2); g.translate(0, 0, -h / 2);
-  const body = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthTest: false, uniforms: { map: { value: t }, sink: { value: 0 }, dim: { value: 0 }, flash: { value: 0 } }, vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }", fragmentShader: BODY_FS }));
+  const body = new THREE.Mesh(blank.clone(), new THREE.ShaderMaterial({ transparent: true, depthTest: false, uniforms: { map: { value: null }, sink: { value: 0 }, dim: { value: 0 }, flash: { value: 0 } }, vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }", fragmentShader: BODY_FS }));
   body.position.z = 0.3; body.renderOrder = 4;
-  // strength bar: how much of the squad is left
   const bar = new THREE.Group(); bar.position.set(0, 0, 0.46);
   const bg = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.09), new THREE.MeshBasicMaterial({ color: 0x1a120a, transparent: true, opacity: 0.75, depthTest: false })); bg.rotation.x = -Math.PI / 2; bg.renderOrder = 7;
   const fgG = new THREE.PlaneGeometry(0.86, 0.05); fgG.translate(0.43, 0, 0);
@@ -147,9 +154,9 @@ async function addUnit(kind, c, r, side, opts = {}) {
   holder.add(sh, ring, rip, body, bar);
   const p = hexCenter(c, r); holder.position.set(p.x, 0.04, p.z); scene.add(holder);
   const hp = Math.round(k.hp * (opts.leader ? 1.2 : 1));
-  const u = { kind, rank: opts.rank, name: opts.name || (opts.leader ? "Komutan · " : "") + k.name, hero: !!k.hero, leader: !!opts.leader, side, c, r, holder, body, ring, rip, sh, fg, mp: k.mp, maxMp: k.mp, hp, maxHp: hp,
-    melee: [...k.melee], ranged: k.ranged ? [...k.ranged] : null, align: k.align, level: 1, xp: 0, maxXp: 28, attacked: false, walk: null, home: [c, r] };
-  units.push(u); return u;
+  const u = { kind, name: (opts.leader ? "Komutan · " : "") + k.ranks[0], hero: !!k.hero, leader: !!opts.leader, side, c, r, holder, body, ring, rip, sh, fg, mp: k.mp, maxMp: k.mp, hp, maxHp: hp,
+    melee: [...k.melee], ranged: k.ranged ? [...k.ranged] : null, align: k.align, level: 1, xp: 0, maxXp: 28, attacked: false, walk: null, file: null };
+  await dress(u); units.push(u); return u;
 }
 function removeUnit(u) { scene.remove(u.holder); units.splice(units.indexOf(u), 1); if (selected === u) { selected = null; clearHi(); } }
 
@@ -259,7 +266,7 @@ async function fight(a, d) {
   for (const [x, y] of [[a, d], [d, a]]) {
     if (x.hp <= 0) continue;
     x.xp += y.hp <= 0 ? 8 * y.level : y.level;
-    if (x.xp >= x.maxXp) { x.xp -= x.maxXp; x.maxXp = Math.round(x.maxXp * 1.6); x.level++; x.maxHp = Math.round(x.maxHp * 1.3); x.hp = x.maxHp; x.melee[0] += 2; if (x.ranged) x.ranged[0] += 2; const rk = RANKS[x.rank || x.kind]; if (rk) x.name = (x.leader ? "Komutan · " : "") + rk[Math.min(x.level, rk.length) - 1]; floatText(x, x.name + " (seviye " + x.level + ")", "#ffe060"); }
+    if (x.xp >= x.maxXp) { x.xp -= x.maxXp; x.maxXp = Math.round(x.maxXp * 1.6); x.level++; x.maxHp = Math.round(x.maxHp * 1.3); x.hp = x.maxHp; x.melee[0] += 2; if (x.ranged) x.ranged[0] += 2; const rk = KINDS[x.kind].ranks; x.name = (x.leader ? "Komutan · " : "") + rk[Math.min(x.level, rk.length) - 1]; floatText(x, x.name + " (seviye " + x.level + ")", "#ffe060"); }
   }
   for (const x of [a, d]) if (x.hp <= 0) { floatText(x, x.name + " dağıldı", "#ffb0a0"); const k = x.kind, s = x.side, l = x.leader; removeUnit(x); if (k === "konrad" || k === "delfador") lose(x.name); }
   updateHud();
@@ -273,10 +280,10 @@ function statLine(u) { return u.name + (u.level > 1 ? " (sv " + u.level + ")" : 
 function describe(c, r) { const t = T(c, r); return t ? TNAME[t] + " (savunma %" + DEFENSE[t] + ")" : ""; }
 function updateHud() {
   title.textContent = "Kuşatılan Elfler · " + turn + ". tur · " + tod()[0] + " · Altın " + gold[1] + " · Köy " + villagesOf(1);
-  for (const u of units) u.fg.scale.x = Math.max(0.001, u.hp / u.maxHp);
+  for (const u of units) { u.fg.scale.x = Math.max(0.001, u.hp / u.maxHp); dress(u); }
   const k = selected; panel.innerHTML = "";
-  if (k && k.hero && k.kind === "konrad" && T(k.c, k.r) === "keep" && !busy) for (const kind of ["spear", "archer"]) {
-    const b = document.createElement("button"); b.textContent = KINDS[kind].name + " topla (" + KINDS[kind].cost + " altın)"; b.disabled = gold[1] < KINDS[kind].cost || !castleHexes(k.c, k.r).length;
+  if (k && k.hero && k.kind === "konrad" && T(k.c, k.r) === "keep" && !busy) for (const kind of ["elf", "elfbow"]) {
+    const b = document.createElement("button"); b.textContent = KINDS[kind].ranks[0] + " topla (" + KINDS[kind].cost + " altın)"; b.disabled = gold[1] < KINDS[kind].cost || !castleHexes(k.c, k.r).length;
     b.onclick = async () => { await recruit(k, kind); showMoves(k); }; panel.appendChild(b);
   }
 }
@@ -314,7 +321,7 @@ async function enemyTurn() {
     const foes = units.filter(x => x.side === 1); if (!foes.length) break;
     const near = foes.reduce((a, b) => (hexDist([u.c, u.r], [a.c, a.r]) < hexDist([u.c, u.r], [b.c, b.r]) ? a : b));
     if (u.leader) {                                      // leaders hold their keep and raise troops
-      if (T(u.c, u.r) === "keep") { const kinds = ["orc", "bandit", "orc2"].filter(k => KINDS[k].cost <= gold[2]); if (kinds.length && turn % 2 === 0 && units.filter(x => x.side === 2).length < 16) await recruit(u, kinds[Math.floor(Math.random() * kinds.length)]); }
+      if (T(u.c, u.r) === "keep") { const kinds = ["hsp", "hbw", "hhv"].filter(k => KINDS[k].cost <= gold[2]); if (kinds.length && turn % 2 === 0 && units.filter(x => x.side === 2).length < 16) await recruit(u, kinds[Math.floor(Math.random() * kinds.length)]); }
       if (hexDist([u.c, u.r], [near.c, near.r]) > 1) continue;
     }
     if (hexDist([u.c, u.r], [near.c, near.r]) > 12 && !u.leader && Math.random() < 0.7) continue;   // far-off troops gather slowly
@@ -332,7 +339,7 @@ async function enemyTurn() {
   for (const u of units) { u.mp = u.maxMp; u.attacked = false; const v = T(u.c, u.r) === "village"; if (u.hp < u.maxHp) u.hp = Math.min(u.maxHp, u.hp + (v ? 8 : 2)); }
   gold[1] += 2 + villagesOf(1);
   busy = false; selected = null; clearHi(); updateHud();
-  if (!over) hint.textContent = turn + ". tur · " + tod()[0] + (tod()[1] < 0 ? " · gece: düşman güçlü, senin birliklerin zayıf" : tod()[1] > 0 ? " · gündüz: senin birliklerin güçlü" : "");
+  if (!over) hint.textContent = turn + ". tur · " + tod()[0] + (tod()[1] < 0 ? " · gece: insan askerler zayıf" : tod()[1] > 0 ? " · gündüz: insan askerler güçlü" : "");
   if (turn > TURNS && !over) lose(null);
 }
 const TURNS = 20;
@@ -387,10 +394,11 @@ function frame() {
 const free = (c, r) => { for (const h of [[c, r], ...neighbors(c, r)]) if (T(...h) && !unitAt(...h) && MOVE_COST[T(...h)] < 3) return h; return [c, r]; };
 const st = M.starts;
 await addUnit("konrad", ...free(16, 7), 1); await addUnit("delfador", ...free(17, 7), 1);
-// the Aethenwood elves hold their keep and fight beside you
-await addUnit("spear", ...st[7], 1, { name: "Ethiliel'in Elf Savaşçıları", rank: "elf" }); await addUnit("archer", ...free(st[7][0] + 1, st[7][1]), 1, { name: "Elf Okçular", rank: "elfbow" }); await addUnit("spear", ...free(st[7][0], st[7][1] - 1), 1, { name: "Elf Savaşçılar", rank: "elf" });
-await addUnit("archer", ...free(35, 16), 1, { name: "Galdrad'ın Elf Okçuları", rank: "elfbow" }); await addUnit("spear", ...free(36, 16), 1, { name: "Elf Savaşçılar", rank: "elf" });
-for (const [id, kind, kind2] of [[2, "orc2", "orc"], [3, "bandit", "orc"], [4, "orc2", "bandit"], [5, "bandit", "orc"], [6, "orc", "orc2"]]) { await addUnit(kind, ...st[id], 2, { leader: true }); await addUnit(kind2, ...free(st[id][0] + 1, st[id][1] + 1), 2); }
+// the Aethenwood elves hold their keeps and fight beside you
+await addUnit("ethiliel", ...st[7], 1); await addUnit("elfbow", ...free(st[7][0] + 1, st[7][1]), 1); await addUnit("elf", ...free(st[7][0], st[7][1] - 1), 1);
+await addUnit("galdrad", ...free(35, 16), 1); await addUnit("elfbow", ...free(36, 16), 1); await addUnit("elf", ...free(35, 17), 1);
+// Asheviere's army closes in from five sides
+for (const [id, kind, kind2] of [[2, "hhv", "hsp"], [3, "hbw", "hsp"], [4, "hhv", "hbw"], [5, "hbw", "hsp"], [6, "hsp", "hhv"]]) { await addUnit(kind, ...st[id], 2, { leader: true }); await addUnit(kind2, ...free(st[id][0] + 1, st[id][1] + 1), 2); }
 lookAt(units[0].holder.position.x, units[0].holder.position.z);
 updateTiles(); updateHud();
 window.__dbg = { camera, controls, units, hexCenter, lookAt, tiles, M, clickHex, hiGroup, enemyTurn, gold, owner, fight, recruit, state: () => ({ turn, busy, over }) };
