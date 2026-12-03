@@ -79,7 +79,7 @@ renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.0;
+renderer.toneMappingExposure = 0.92;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 view.appendChild(renderer.domElement);
 
@@ -116,11 +116,38 @@ sc.layers.enable(1);                      // clouds only cast shadows
 scene.add(sun, sun.target);
 sun.target.position.copy(center);
 
+// sky dome: painted gradient with a warm glow toward the sun
+const skyMat = new THREE.ShaderMaterial({
+  side: THREE.BackSide, depthWrite: false, fog: false,
+  uniforms: { top: { value: new THREE.Color() }, horizon: { value: new THREE.Color() }, glow: { value: new THREE.Color() }, sunDir: { value: new THREE.Vector3(0, 1, 0) } },
+  vertexShader: "varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); gl_Position.z = gl_Position.w; }",
+  fragmentShader: `uniform vec3 top, horizon, glow, sunDir; varying vec3 vDir;
+    void main(){
+      float h = clamp(vDir.y, 0.0, 1.0);
+      vec3 col = mix(horizon, top, pow(h, 0.55));
+      float s = max(dot(normalize(vDir), normalize(sunDir)), 0.0);
+      col += glow * (pow(s, 6.0) * 0.55 + pow(s, 60.0) * 0.8) * (1.0 - h * 0.6);
+      gl_FragColor = vec4(col, 1.0);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`,
+});
+const sky = new THREE.Mesh(new THREE.SphereGeometry(200, 32, 16), skyMat);
+sky.frustumCulled = false;
+scene.add(sky);
+const pmrem = new THREE.PMREMGenerator(renderer);
+function updateEnv() {
+  const s2 = new THREE.Scene();
+  s2.add(new THREE.Mesh(sky.geometry, skyMat));
+  if (scene.environment) scene.environment.dispose();
+  scene.environment = pmrem.fromScene(s2, 0.02).texture;
+}
+
 const TOD = [
-  { name: "Sabah", sun: 0xffd2a0, si: 2.4, dir: [-25, 18, -6], sky: 0xb9cfe0, ground: 0x5b4a30, hi: 0.85, bg: 0xa9c2d6, fog: 0xbfd0d8 },
-  { name: "Öğleden sonra", sun: 0xffe2b0, si: 2.5, dir: [-18, 30, 12], sky: 0xcfe3ff, ground: 0x5a4a2a, hi: 0.9, bg: 0x9fc0dc, fog: 0xc7d6dd },
-  { name: "Akşam", sun: 0xff9a5a, si: 2.2, dir: [24, 11, 8], sky: 0xffb98a, ground: 0x3d2a24, hi: 0.6, bg: 0xd99a72, fog: 0xd8a585 },
-  { name: "Gece", sun: 0x9db8ff, si: 0.9, dir: [10, 26, -14], sky: 0x2a3a66, ground: 0x0f1220, hi: 0.45, bg: 0x141c33, fog: 0x1a2440 },
+  { name: "Sabah", sun: 0xffcf98, si: 2.6, dir: [-25, 14, -6], sky: 0xbfd3e6, ground: 0x5b4a30, hi: 0.55, top: 0x6f9bd0, horizon: 0xf2dcc0, glow: 0xffc890, fog: 0xe6d6c0, env: 0.35 },
+  { name: "Öğleden sonra", sun: 0xffdca8, si: 3.0, dir: [-20, 24, 14], sky: 0xd6e4f0, ground: 0x6a5530, hi: 0.5, top: 0x5e8fd0, horizon: 0xf4e2c4, glow: 0xffd9a0, fog: 0xeadcc4, env: 0.4 },
+  { name: "Akşam", sun: 0xff9850, si: 3.0, dir: [24, 9, 8], sky: 0xffb98a, ground: 0x3d2a24, hi: 0.62, top: 0x5a6aa0, horizon: 0xffb27a, glow: 0xff8a40, fog: 0xe8a880, env: 0.3 },
+  { name: "Gece", sun: 0x9db8ff, si: 0.8, dir: [10, 26, -14], sky: 0x2a3a66, ground: 0x0f1220, hi: 0.4, top: 0x0a1028, horizon: 0x24345c, glow: 0x5070b0, fog: 0x1a2440, env: 0.2 },
 ];
 let todIndex = 1;
 function applyTod(i) {
@@ -128,8 +155,11 @@ function applyTod(i) {
   sun.color.set(t.sun); sun.intensity = t.si;
   sun.position.set(center.x + t.dir[0], t.dir[1], center.z + t.dir[2]);
   hemi.color.set(t.sky); hemi.groundColor.set(t.ground); hemi.intensity = t.hi;
-  scene.background = new THREE.Color(t.bg);
-  scene.fog = new THREE.Fog(t.fog, 45, 110);
+  skyMat.uniforms.top.value.set(t.top); skyMat.uniforms.horizon.value.set(t.horizon); skyMat.uniforms.glow.value.set(t.glow);
+  skyMat.uniforms.sunDir.value.set(t.dir[0], t.dir[1], t.dir[2]).normalize();
+  scene.fog = new THREE.Fog(t.fog, 30, 130);
+  scene.environmentIntensity = t.env;
+  updateEnv();
   document.getElementById("tod").textContent = "Işık: " + t.name;
 }
 applyTod(todIndex);
@@ -145,42 +175,85 @@ function load(name, file) {
 // painted ground: wherever a model uses the atlas' flat grass colour, show a
 // hand-painted grass texture laid out in world space, so it runs on seamlessly
 // from hex to hex, over hills and around trees.
-const grassTex = new THREE.TextureLoader().load("./assets/grass_paint.jpg");
-grassTex.wrapS = grassTex.wrapT = THREE.RepeatWrapping;
-grassTex.colorSpace = THREE.SRGBColorSpace;
-grassTex.anisotropy = 4;
+const texLoader = new THREE.TextureLoader();
+function tex(file, srgb = true) {
+  const t = texLoader.load("./assets/" + file);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  return t;
+}
+const grassTex = tex("grass_paint.jpg"), dirtTex = tex("dirt_paint.jpg"), rockTex = tex("rock_paint.jpg"), waterTex = tex("water_noise.jpg", false);
+const shared = { uTime: { value: 0 } };
 const patched = new WeakSet();
 function paintGround(mat) {
   if (patched.has(mat)) return;
   patched.add(mat);
   mat.onBeforeCompile = sh => {
-    sh.uniforms.grassTex = { value: grassTex };
+    Object.assign(sh.uniforms, { grassTex: { value: grassTex }, dirtTex: { value: dirtTex }, rockTex: { value: rockTex }, waterTex: { value: waterTex }, uTime: shared.uTime });
     sh.vertexShader = sh.vertexShader
-      .replace("#include <common>", "#include <common>\nvarying vec3 vWPos;")
-      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;");
+      .replace("#include <common>", "#include <common>\nvarying vec3 vWPos;\nvarying vec3 vWNrm;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvWNrm = normalize(mat3(modelMatrix) * objectNormal);");
     sh.fragmentShader = sh.fragmentShader
-      .replace("#include <common>", "#include <common>\nvarying vec3 vWPos;\nuniform sampler2D grassTex;")
+      .replace("#include <common>", "#include <common>\nvarying vec3 vWPos;\nvarying vec3 vWNrm;\nuniform sampler2D grassTex, dirtTex, rockTex, waterTex;\nuniform float uTime;\nfloat isWater = 0.0;")
       .replace("#include <map_fragment>", `#include <map_fragment>
         {
           vec3 c = pow(diffuseColor.rgb, vec3(1.0 / 2.2));        // back to sRGB-ish for the tests
           float lum = dot(c, vec3(0.3, 0.59, 0.11));
+          vec2 wp = vWPos.xz;
           // KayKit grass family: yellow-green, red close to green, very little blue
           if (abs(c.r - c.g) < 0.06 && c.g - c.b > 0.3 && c.b < 0.3 && c.g > 0.45) {
-            vec3 g1 = texture2D(grassTex, vWPos.xz * 0.085).rgb;
-            vec3 g2 = texture2D(grassTex, vWPos.xz * 0.021 + vec2(0.37, 0.71)).rgb;
-            float shade = clamp(lum / 0.69, 0.55, 1.08);           // keep the model's darker sides darker
-            diffuseColor.rgb = mix(g1, g2, 0.4) * vec3(0.86, 1.02, 0.72) * 1.08 * shade;
+            vec3 g1 = texture2D(grassTex, wp * 0.085).rgb;
+            vec3 g2 = texture2D(grassTex, wp * 0.021 + vec2(0.37, 0.71)).rgb;
+            float shade = clamp(lum / 0.69, 0.55, 1.08);
+            // large sunlit / shaded meadow patches, like brush strokes over the field
+            float patchv = texture2D(waterTex, wp * 0.018 + vec2(0.2, 0.6)).r;
+            vec3 warm = vec3(0.86, 0.92, 0.56), cool = vec3(0.52, 0.76, 0.58);
+            vec3 tint = mix(cool, warm, smoothstep(0.35, 0.65, patchv));
+            diffuseColor.rgb = mix(g1, g2, 0.4) * tint * 0.9 * shade;
           }
-          // KayKit tree greens (teal): deepen to painted forest greens with some variation
+          // KayKit tree greens (teal): painted forest greens with variation
           else if (c.r < 0.12 && c.g > 0.3 && c.b > 0.2) {
-            vec3 v = texture2D(grassTex, vWPos.xz * 0.05 + vec2(0.13, 0.52)).rgb;
+            vec3 v = texture2D(grassTex, wp * 0.05 + vec2(0.13, 0.52)).rgb;
             float k = c.g / 0.455;
-            vec3 pine = pow(vec3(0.20, 0.36, 0.13), vec3(2.2));
+            float hue = texture2D(waterTex, wp * 0.04).r;
+            vec3 pine = mix(pow(vec3(0.16, 0.30, 0.12), vec3(2.2)), pow(vec3(0.30, 0.38, 0.14), vec3(2.2)), smoothstep(0.4, 0.62, hue));
             diffuseColor.rgb = pine * k * (0.75 + 0.6 * dot(v, vec3(0.33)) / 0.35);
           }
-        }`);
+          // water (bright atlas blue): deep green-teal river with drifting ripples
+          else if (c.b > 0.6 && c.b - c.r > 0.35) {
+            isWater = 1.0;
+            float n1 = texture2D(waterTex, wp * 0.09 + vec2(uTime * 0.020, uTime * 0.012)).r;
+            float n2 = texture2D(waterTex, wp * 0.13 - vec2(uTime * 0.016, -uTime * 0.021)).r;
+            float n = (n1 + n2) * 0.5;
+            vec3 deep = pow(vec3(0.10, 0.28, 0.30), vec3(2.2));
+            vec3 shallow = pow(vec3(0.30, 0.55, 0.50), vec3(2.2));
+            vec3 col = mix(deep, shallow, smoothstep(0.30, 0.75, n));
+            col += pow(vec3(0.95, 0.92, 0.80), vec3(2.2)) * smoothstep(0.64, 0.80, n) * 0.35;   // glints / foam streaks
+            diffuseColor.rgb = col;
+          }
+          // dirt road (beige ramp in the atlas)
+          else if (c.r > 0.78 && c.g > 0.58 && c.r - c.b > 0.28) {
+            vec3 d = texture2D(dirtTex, wp * 0.16).rgb;
+            diffuseColor.rgb = d * 1.1;
+          }
+          // bright atlas reds (roofs, banners): weathered terracotta
+          else if (c.r > 0.65 && c.g < 0.36 && c.b < 0.36) {
+            float v = texture2D(rockTex, vWPos.xy * 0.9 + vWPos.zy * 0.5).r;
+            diffuseColor.rgb = pow(vec3(0.70, 0.33, 0.22), vec3(2.2)) * (0.75 + 0.5 * v) * (lum / 0.42);
+          }
+          // neutral greys (rock, mountains, stone walls): warm painted stone
+          else if (abs(c.r - c.g) < 0.07 && abs(c.g - c.b) < 0.08 && lum > 0.12 && lum < 0.85) {
+            vec3 r1 = texture2D(rockTex, vec2(wp.x + wp.y * 0.3, vWPos.y * 1.6) * 0.18).rgb;
+            vec3 r2 = texture2D(rockTex, wp * 0.07).rgb;
+            vec3 rock = mix(r1, r2, 0.5);
+            float shade = clamp(lum / 0.55, 0.45, 1.3);
+            diffuseColor.rgb = rock * shade * vec3(1.05, 1.0, 0.92);
+          }
+        }`)
+      .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.12, isWater);");
   };
-  mat.customProgramCacheKey = () => "paintGround";
+  mat.customProgramCacheKey = () => "paintGround2";
 }
 function prep(obj, { cast = true, receive = true } = {}) {
   obj.traverse(o => { if (o.isMesh) { o.castShadow = cast; o.receiveShadow = receive; paintGround(o.material); } });
@@ -291,7 +364,7 @@ function buildGrid() {
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-  gridGroup.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0xfff4d6, transparent: true, opacity: 0.22, depthWrite: false })));
+  gridGroup.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0xfff4d6, transparent: true, opacity: 0.13, depthWrite: false })));
 }
 const hiGeo = (() => { const s = new THREE.Shape(hexShape.map(v => new THREE.Vector2(v.x * 0.92, -v.y * 0.92))); const g = new THREE.ShapeGeometry(s); g.rotateX(-Math.PI / 2); return g; })();
 const hiMats = {
@@ -470,17 +543,82 @@ function clickHex(c, r) {
 document.getElementById("tod").onclick = () => { todIndex = (todIndex + 1) % TOD.length; applyTod(todIndex); };
 document.getElementById("grid").onclick = e => { gridGroup.visible = !gridGroup.visible; e.target.textContent = "Izgara: " + (gridGroup.visible ? "Açık" : "Kapalı"); };
 document.getElementById("reset").onclick = () => { camera.position.copy(CAM0.pos); controls.target.copy(CAM0.target); controls.update(); };
-addEventListener("resize", () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+addEventListener("resize", () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); sizePost(); });
 
 // ---------------------------------------------------------------- start
 const clock = new THREE.Clock();
+
+// ---------------------------------------------------------------- painterly post pass
+// The scene is rendered off-screen, then a Kuwahara filter flattens small detail
+// into brush-like patches, followed by a warm grade and a soft vignette.
+const FX = new URLSearchParams(location.search).get("fx") !== "0";
+const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
+const postMat = new THREE.ShaderMaterial({
+  uniforms: { tDiffuse: { value: rt.texture }, texel: { value: new THREE.Vector2() }, radius: { value: 3 } },
+  vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }",
+  fragmentShader: `uniform sampler2D tDiffuse; uniform vec2 texel; uniform int radius; varying vec2 vUv;
+    void main(){
+      vec3 m[4]; vec3 s[4];
+      for (int k = 0; k < 4; k++) { m[k] = vec3(0.0); s[k] = vec3(0.0); }
+      vec2 sgn[4]; sgn[0] = vec2(-1.0,-1.0); sgn[1] = vec2(1.0,-1.0); sgn[2] = vec2(-1.0,1.0); sgn[3] = vec2(1.0,1.0);
+      float n = 0.0;
+      for (int j = 0; j <= 4; j++) { if (j > radius) break;
+        for (int i = 0; i <= 4; i++) { if (i > radius) break;
+          for (int k = 0; k < 4; k++) {
+            vec3 c = texture2D(tDiffuse, vUv + vec2(float(i), float(j)) * sgn[k] * texel).rgb;
+            c = c / (1.0 + c);                     // compress highlights so variance is fair
+            m[k] += c; s[k] += c * c;
+          }
+        }
+      }
+      n = float((radius + 1) * (radius + 1));
+      float best = 1e9; vec3 col = vec3(0.0);
+      for (int k = 0; k < 4; k++) {
+        vec3 mu = m[k] / n; vec3 v = abs(s[k] / n - mu * mu);
+        float sig = v.r + v.g + v.b;
+        if (sig < best) { best = sig; col = mu; }
+      }
+      col = col / max(1.0 - col, 1e-3);           // back to linear HDR
+      // warm grade: lift shadows toward umber, push saturation a little
+      float l = dot(col, vec3(0.2126, 0.7152, 0.0722));
+      col = mix(vec3(l), col, 1.12);
+      col += vec3(0.010, 0.006, 0.0) * (1.0 - smoothstep(0.0, 0.25, l));
+      // vignette
+      vec2 d = vUv - 0.5; col *= 1.0 - dot(d, d) * 0.55;
+      gl_FragColor = vec4(col, 1.0);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`,
+  depthTest: false, depthWrite: false,
+});
+const postQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), postMat);
+postQuad.frustumCulled = false;
+const postScene = new THREE.Scene(); postScene.add(postQuad);
+const postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+function sizePost() {
+  const v = renderer.getDrawingBufferSize(new THREE.Vector2());
+  rt.setSize(v.x, v.y);
+  postMat.uniforms.texel.value.set(1 / v.x, 1 / v.y);
+  postMat.uniforms.radius.value = Math.round(2 * renderer.getPixelRatio());
+}
+sizePost();
+function render() {
+  if (!FX) { renderer.render(scene, camera); return; }
+  renderer.setRenderTarget(rt);
+  renderer.render(scene, camera);
+  renderer.setRenderTarget(null);
+  renderer.render(postScene, postCam);
+}
+
+const clock2 = new THREE.Clock();
 function frame() {
   const dt = Math.min(clock.getDelta(), 0.05);
   controls.update();
   for (const u of units) u.mixer.update(dt);
   stepWalkers(dt);
   for (const cl of clouds) { cl.position.x += cl.userData.drift * dt; if (cl.position.x > center.x + 30) cl.position.x = center.x - 30; }
-  renderer.render(scene, camera);
+  shared.uTime.value = clock2.getElapsedTime();
+  render();
   requestAnimationFrame(frame);
 }
 (async () => {
@@ -502,6 +640,6 @@ function frame() {
     return;
   }
   const l = document.getElementById("loading"); l.style.opacity = 0; setTimeout(() => l.remove(), 700);
-  window.__ready = true;
+  window.__ready = true; window.__dbg = { camera, controls, applyTod };
   frame();
 })();
