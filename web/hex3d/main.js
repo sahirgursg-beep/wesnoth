@@ -72,7 +72,7 @@ const DECO = [[1, 4, "tree_single_A"], [2, 10, "tree_single_B"], [6, 10, "tree_s
 // ?style=kaykit shows the earlier modelled tiles instead.
 const PAINTED = new URLSearchParams(location.search).get("style") !== "kaykit";
 let PM = null, HM = null, paintMat = null;
-const RELIEF = 2.4;   // world units for the full height range
+const RELIEF = 0;     // flat: the painting already carries its own depth   // world units for the full height range
 if (PAINTED) {
   PM = await (await fetch("./assets/painted/terrain.json")).json();
   Object.assign(T, PM.T);
@@ -114,7 +114,7 @@ view.appendChild(renderer.domElement);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, 0.5, 300);
 const center = hexCenter(W / 2 - 1, H / 2);
-const CAM0 = { pos: new THREE.Vector3(center.x - 4, 21, center.z + 19), target: new THREE.Vector3(center.x - 1, 0, center.z + 0.5) };
+const CAM0 = PAINTED ? { pos: new THREE.Vector3(center.x - 1, 30, center.z + 0.53), target: new THREE.Vector3(center.x - 1, 0, center.z + 0.5) } : { pos: new THREE.Vector3(center.x - 4, 21, center.z + 19), target: new THREE.Vector3(center.x - 1, 0, center.z + 0.5) };
 camera.position.copy(CAM0.pos);
 
 const controls = new OrbitControls(camera, renderer.domElement);
@@ -124,10 +124,11 @@ controls.dampingFactor = 0.08;
 controls.screenSpacePanning = false;
 controls.minDistance = PAINTED ? 11 : 7;
 controls.maxDistance = 48;
-controls.minPolarAngle = 0.25;
-controls.maxPolarAngle = PAINTED ? 0.95 : 1.15;
+controls.minPolarAngle = PAINTED ? 0 : 0.25;
+controls.maxPolarAngle = PAINTED ? 0.001 : 1.15;
+if (PAINTED) { controls.enableRotate = false; controls.minAzimuthAngle = controls.maxAzimuthAngle = 0; controls.maxDistance = 44; }
 controls.mouseButtons = { LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE };
-controls.touches = { ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_ROTATE };
+controls.touches = { ONE: THREE.TOUCH.PAN, TWO: PAINTED ? THREE.TOUCH.DOLLY_PAN : THREE.TOUCH.DOLLY_ROTATE };
 controls.update();
 
 // light
@@ -472,15 +473,20 @@ async function addUnit(type, c, r, side, name) {
   const weaponish = /sword|shield|axe|knife|crossbow|wand|staff|spellbook|mug|dagger|bow|smoke|throwable/i;
   model.traverse(o => { if (o.parent && /handslot/i.test(o.parent.name) && weaponish.test(o.name)) o.visible = keep.includes(o.name); });
   const holder = new THREE.Group();
-  holder.add(model);
-  model.scale.setScalar(0.42);
+  // fixed-angle painted view: the camera looks straight down at the painting, so
+  // figures lean back to be seen from the same raised angle the painting was drawn at
+  const spin = new THREE.Group(), tilt = new THREE.Group();
+  spin.add(model); tilt.add(spin); holder.add(tilt);
+  if (PAINTED) tilt.rotation.x = -0.95;
+  holder.userData.spin = spin;
+  model.scale.setScalar(PAINTED ? 0.5 : 0.42);
   // team ring
   const ring = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.55, 40), new THREE.MeshBasicMaterial({ color: side === 1 ? 0xd8392b : 0x2f6fe0, transparent: true, opacity: 0.85, depthWrite: false }));
   ring.rotation.x = -Math.PI / 2; ring.position.y = 0.04; ring.renderOrder = 3;
   holder.add(ring);
   const p = hexCenter(c, r);
   holder.position.set(p.x, ELEV[key(c, r)], p.z);
-  holder.rotation.y = side === 1 ? Math.PI * 0.85 : -Math.PI * 0.15;
+  holder.userData.spin.rotation.y = side === 1 ? Math.PI * 0.85 : -Math.PI * 0.15;
   scene.add(holder);
   const mixer = new THREE.AnimationMixer(model);
   const clip = n => g.animations.find(a => a.name === n);
@@ -547,7 +553,7 @@ function stepWalkers(dt) {
     u.holder.position.lerpVectors(pa, pb, w.t);
     u.holder.position.y += Math.sin(w.t * Math.PI) * 0.02;
     const yaw = Math.atan2(pb.x - pa.x, pb.z - pa.z);
-    u.holder.rotation.y += (((yaw - u.holder.rotation.y + Math.PI * 3) % (Math.PI * 2)) - Math.PI) * Math.min(1, dt * 12);
+    u.holder.userData.spin.rotation.y += (((yaw - u.holder.userData.spin.rotation.y + Math.PI * 3) % (Math.PI * 2)) - Math.PI) * Math.min(1, dt * 12);
     if (w.t >= 1) {
       w.i++; w.t = 0;
       if (w.i >= w.path.length) {
