@@ -72,6 +72,7 @@ const DECO = [[1, 4, "tree_single_A"], [2, 10, "tree_single_B"], [6, 10, "tree_s
 // ?style=kaykit shows the earlier modelled tiles instead.
 const PAINTED = new URLSearchParams(location.search).get("style") !== "kaykit";
 let PM = null, HM = null, paintMat = null;
+const paintMats = [];
 const RELIEF = 0;     // flat: the painting already carries its own depth   // world units for the full height range
 if (PAINTED) {
   PM = await (await fetch("./assets/painted/terrain.json")).json();
@@ -191,6 +192,7 @@ function applyTod(i) {
   scene.environmentIntensity = t.env;
   updateEnv();
   if (paintMat) paintMat.color.set(t.paint || 0xffffff);
+  for (const m of paintMats) m.color.set(t.paint || 0xffffff);
   document.getElementById("tod").textContent = "Işık: " + t.name;
 }
 applyTod(todIndex);
@@ -410,6 +412,25 @@ async function buildPainted() {
     cl.userData.drift = 0.25 + rand() * 0.25;
     clouds.push(cl);
   }
+  // cut-out pieces standing on the ground: leaned like the figures, so the depth
+  // buffer sorts them and a unit can walk behind a tree or a house
+  const names = ["pine", "pine2", "oak", "house", "house2", "mill", "rock", "cliff", "castle"];
+  const tl = new THREE.TextureLoader(), SP = {};
+  await Promise.all(names.map(async n => { const t = await tl.loadAsync("./assets/painted/sprites/" + n + ".png"); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+    const m = new THREE.MeshBasicMaterial({ map: t, alphaTest: 0.5, side: THREE.DoubleSide }); paintMats.push(m); SP[n] = { m, ar: t.image.width / t.image.height }; }));
+  const stand = (n, x, z, h) => {
+    const g = new THREE.PlaneGeometry(h * SP[n].ar, h); g.translate(0, h / 2, 0);
+    const q = new THREE.Mesh(g, SP[n].m); q.position.set(x, 0.02, z); q.rotation.x = -0.95; q.castShadow = true; world.add(q);
+  };
+  const trees = (p, k) => { for (let i = 0; i < k; i++) { const a = rand() * 6.28, d = 0.25 + rand() * 0.55, t = rand(); stand(t < 0.45 ? "pine" : t < 0.9 ? "pine2" : "oak", p.x + Math.cos(a) * d, p.z + Math.sin(a) * d, 2.1 + rand() * 0.9); } };
+  for (let r = -5; r < H + 5; r++) for (let c = -7; c < W + 7; c++) {
+    const p = hexCenter(c, r), inside = c >= 0 && c < W && r >= 0 && r < H, t = inside ? T[key(c, r)] : (c >= W - 1 ? "mountain" : (c > 9 || c < -1 || r < -1 || r > H) && rand() < 0.8 ? "forest" : "");
+    if (t === "forest") trees(p, 3);
+    else if (t === "mountain") { stand(rand() < 0.6 ? "cliff" : "rock", p.x + (rand() - 0.5) * 0.5, p.z + 0.3, rand() < 0.6 ? 4.2 + rand() * 1.5 : 2.6); if (rand() < 0.5) stand("rock", p.x + 0.6, p.z + 0.7, 1.8); }
+    else if (t === "village") stand(c === 7 && r === 9 ? "mill" : rand() < 0.5 ? "house" : "house2", p.x, p.z + 0.45, 1.9);
+    else if (t === "hill" && rand() < 0.4) stand("rock", p.x + 0.4, p.z + 0.2, 1.1);
+  }
+  { const a = hexCenter(11, 2), b = hexCenter(12, 3); stand("castle", (a.x + b.x) / 2 + 0.3, b.z + 0.6, 5.2); }
 }
 
 
