@@ -82,7 +82,7 @@ if (PAINTED) {
   // the board is assembled from pieces: the scene of the chosen picture, hex by hex
   for (const k in T) if (T[k] === "hill" || T[k] === "castle") T[k] = "grass";
   for (const [c, r] of [[8, 5], [7, 7]]) T[key(c, r)] = "grass";
-  T[key(11, 3)] = "keep"; T[key(10, 3)] = "castle"; T[key(11, 2)] = "castle"; T[key(10, 2)] = "grass";
+  T[key(11, 3)] = "keep";
   for (const k in ELEV) ELEV[k] = 0;
   { const a = hexCenter(0, 0), b = hexCenter(W - 1, H - 1); PM = { cx: (a.x + b.x) / 2, cz: (a.z + b.z) / 2, PW: 38, PH: 19 }; }
   DECO.length = 0;
@@ -431,9 +431,9 @@ async function buildPainted() {
   ribbon(RIVER, 0.78, 0.016, strip(`vec3 c = texture2D(d, p * 0.2).rgb * vec3(0.42, 0.36, 0.26); float a = (1.0 - smoothstep(0.62, 0.98, e + wob * 0.3)) * 0.95;`));
   ribbon(RIVER, 0.56, 0.02, strip(`float f1 = texture2D(n, vec2(vUv.x * 0.9 + wob * 0.2, vUv.y * 0.35 - uTime * 0.05)).r, f2 = texture2D(n, vec2(vUv.x * 2.1, vUv.y * 0.8 - uTime * 0.09) + 0.4).r;
       vec3 c = mix(vec3(0.07, 0.13, 0.20), vec3(0.20, 0.33, 0.44), smoothstep(0.3, 0.75, f1));
-      c += vec3(0.55, 0.62, 0.66) * smoothstep(0.60, 0.74, f2) * (0.35 + 0.65 * smoothstep(0.5, 0.95, e));
+      c += vec3(0.55, 0.62, 0.66) * smoothstep(0.56, 0.72, f2) * (0.45 + 0.9 * smoothstep(0.5, 0.95, e));
       c *= 1.0 - 0.35 * smoothstep(0.75, 1.0, e); float a = 1.0 - smoothstep(0.86, 1.0, e + wob * 0.25);`));
-  ribbon([[-2, 7], [-1, 7], [0, 7], ...ROAD], 0.3, 0.024, strip(`vec3 c = texture2D(d, p * 0.3).rgb * vec3(0.62, 0.52, 0.38); float a = (1.0 - smoothstep(0.45, 1.0, e + wob * 0.6)) * 0.9;`));
+  ribbon([[-2, 7], [-1, 7], [0, 7], ...ROAD], 0.3, 0.024, strip(`vec3 c = texture2D(d, p * 0.3).rgb * vec3(0.62, 0.52, 0.38); float a = (1.0 - smoothstep(0.35, 1.0, e + wob * 0.7)) * 0.6;`));
   // units and clouds still cast shadows onto the painting
   const shadow = new THREE.Mesh(geo, new THREE.ShadowMaterial({ opacity: 0.38, color: 0x2a1a08, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
   shadow.receiveShadow = true;
@@ -446,8 +446,7 @@ async function buildPainted() {
   }
   // cut-out pieces standing on the ground: leaned like the figures, so the depth
   // buffer sorts them and a unit can walk behind a tree or a house
-  const names = ["rpine1", "rpine2", "rpine3", "hamlet", "donjon", "g_bridge", "crag1", "crag2", "mound"];
-  for (const n of ["rring"]) for (let k = 0; k < 6; k++) names.push(n + "_" + k);
+  const names = ["rpine1", "rpine2", "rpine3", "vil1", "vil2", "vil3", "castle", "g_bridge", "crag1", "crag2", "bank1", "bank2"];
   const tl = new THREE.TextureLoader(), SP = {};
   await Promise.all(names.map(async n => { const t = await tl.loadAsync("./assets/painted/sprites/" + n + ".png"); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; SP[n] = { t, ar: t.image.width / t.image.height }; }));
   // every piece is a quad leaned to the painting's viewing angle. `zb` is where the piece
@@ -464,6 +463,7 @@ async function buildPainted() {
   const flat = (n, x, z, w, op) => { const g = new THREE.PlaneGeometry(w, w / SP[n].ar * 0.9); g.rotateX(-Math.PI / 2);
     const m = new THREE.MeshBasicMaterial({ map: SP[n].t, transparent: true, opacity: op, depthWrite: false }); paintMats.push(m);
     const q = new THREE.Mesh(g, m); q.position.set(x, 0.03, z); q.renderOrder = 1; world.add(q); };
+  let vilN = 0;
   const isCastle = (c, r) => { const t = T[key(c, r)]; return t === "castle" || t === "keep"; };
   for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) {
     const p = hexCenter(c, r), t = T[key(c, r)];
@@ -471,22 +471,11 @@ async function buildPainted() {
       // a dense stand of conifers, like the forest of the reference picture
       for (let i = 0; i < 13; i++) { const a = rand() * 6.28, d = Math.sqrt(rand()) * 1.05, k = rand(); stand(k < 0.5 ? "rpine1" : k < 0.75 ? "rpine2" : "rpine3", p.x + Math.cos(a) * d, p.z + Math.sin(a) * d * ZS, k < 0.5 ? 1.5 + rand() * 0.6 : 1.1 + rand() * 0.4); }
     }
-    else if (t === "village") { flat("mound", p.x, p.z + 0.12, 1.7, 0.5); stand("hamlet", p.x, p.z + 0.05, 1.45); }
+    else if (t === "village") stand("vil" + (1 + (vilN++ % 3)), p.x, p.z + 0.5, 1.5);
+    else if (t === "river") { for (const sd of [-1, 1]) if (rand() < 0.75) { const rk = rand() < 0.5; stand(rk ? "bank1" : "bank2", p.x + sd * (0.72 + rand() * 0.2), p.z + (rand() - 0.5) * 0.8, rk ? 0.32 + rand() * 0.15 : 0.5 + rand() * 0.2, false); } }
     else if (t === "mountain") { const big = rand() < 0.55; stand(big ? "crag1" : "crag2", p.x + (rand() - 0.5) * 0.4, p.z + 0.35, big ? 2.6 + rand() * 0.9 : 1.5 + rand() * 0.4); if (rand() < 0.5) stand("crag2", p.x + (rand() - 0.5), p.z + 0.6, 1.0); }
     else if (t === "bridge") flat("g_bridge", p.x, p.z + 0.1, 2.3, 1);
-    else if (isCastle(c, r)) {
-      // Wesnoth castles: each hex is a walled yard; walls stand only on edges that face
-      // open country, the keep is walled all round and higher.
-      flat("mound", p.x, p.z + 0.05, 2.4, 0.6);
-      const keep = t === "keep", n = "rring", wW = 2 / 0.90, wH = wW / SP[n + "_0"].ar * 1.35, zf = p.z + R * ZS + 0.1;
-      for (let k = 0; k < 6; k++) {
-        const nb = neighbor(c, r, k), other = nb[0] >= 0 && nb[0] < W && nb[1] >= 0 && nb[1] < H ? T[key(nb[0], nb[1])] : "";
-        if (!keep && (other === "castle" || other === "keep")) continue;
-        const ez = p.z + Math.sin(k * Math.PI / 3) * R * 0.8 * ZS;
-        stand(n + "_" + k, p.x, zf, wH, false, ez);
-      }
-      if (keep) stand("donjon", p.x, p.z - 0.12, 2.5, false);
-    }
+    else if (isCastle(c, r)) stand("castle", p.x, p.z + 0.62, 2.35);
   }
 }
 
@@ -540,16 +529,16 @@ const KEEP = {
   Mage: ["2H_Staff"],
 };
 const units = [];
-const USPRITE = { "Konrad": ["u_konrad", 1.15], "Delfador": ["u_delfador", 0.95], "Mızrakçı": ["u_spear", 0.95], "Okçu": ["u_archer", 0.95], "Ork Akıncı": ["u_orc", 0.95], "Haydut": ["u_bandit", 0.9], "Ork Savaşçı": ["u_orc2", 1.0] };
+const USPRITE = { "Konrad": ["v_konrad", 1.4], "Delfador": ["v_delfador", 1.3], "Mızrakçı": ["v_spear", 1.3], "Okçu": ["v_archer", 1.15], "Ork Akıncı": ["v_orc", 1.1], "Haydut": ["v_bandit", 1.15], "Ork Savaşçı": ["v_orc2", 1.05] };
 // painted mode: common troops are small squads under a banner, heroes stand alone
 async function addSpriteUnit(type, c, r, side, name) {
   const [file, h] = USPRITE[name];
   const t = await new THREE.TextureLoader().loadAsync("./assets/painted/sprites/" + file + ".png"); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   const w = h * t.image.width / t.image.height, g = new THREE.PlaneGeometry(w, h); g.translate(0, h / 2, 0);
   const m = new THREE.MeshBasicMaterial({ map: t, alphaTest: 0.5, side: THREE.DoubleSide }); paintMats.push(m);
-  const q = new THREE.Mesh(g, m); q.rotation.x = -0.95; q.position.set(0, 0.03, 0.18); q.castShadow = true; q.renderOrder = 2;
+  const q = new THREE.Mesh(g, m); q.rotation.x = -0.95; q.position.set(0, 0.03, 0.3); q.castShadow = true; q.renderOrder = 2;
   const holder = new THREE.Group(); holder.add(q); holder.userData.sprite = q; holder.userData.spin = new THREE.Group();
-  const ring = new THREE.Mesh(new THREE.RingGeometry(0.52, 0.57, 40), new THREE.MeshBasicMaterial({ color: side === 1 ? 0xd8392b : 0x2f6fe0, transparent: true, opacity: 0.55, depthWrite: false }));
+  const ring = new THREE.Mesh(new THREE.RingGeometry(0.66, 0.71, 48), new THREE.MeshBasicMaterial({ color: side === 1 ? 0xd8392b : 0x2f6fe0, transparent: true, opacity: 0.55, depthWrite: false }));
   ring.rotation.x = -Math.PI / 2; ring.scale.y = ZS; ring.position.y = 0.04; ring.renderOrder = 3; holder.add(ring);
   const p = hexCenter(c, r); holder.position.set(p.x, 0, p.z); scene.add(holder);
   const u = { type, name, side, c, r, holder, model: q, mixer: { update() {} }, clip: () => null, sprite: true, mp: 5, maxMp: 5, hp: 32, maxHp: 32, action: null };
