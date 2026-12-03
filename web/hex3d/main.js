@@ -11,14 +11,17 @@ const SQ3 = Math.sqrt(3);
 const R = 2 / SQ3;                       // KayKit hex: 2 units across the flats
 const DIRS = [[1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1], [1, -1]]; // axial, angle k*60deg toward +z
 
+// painted mode shows the board from a raised angle: rows are drawn closer together
+const ZS = new URLSearchParams(location.search).get("style") !== "kaykit" ? 0.72 : 1;
 const toAxial = (c, r) => [c - (r - (r & 1)) / 2, r];
 const toOffset = (q, r) => [q + (r - (r & 1)) / 2, r];
 const key = (c, r) => c + "," + r;
 function hexCenter(c, r) {
   const [q] = toAxial(c, r);
-  return new THREE.Vector3(SQ3 * R * (q + r / 2), 0, 1.5 * R * r);
+  return new THREE.Vector3(SQ3 * R * (q + r / 2), 0, 1.5 * R * r * ZS);
 }
 function worldToHex(x, z) {
+  z /= ZS;
   const qf = (SQ3 / 3 * x - 1 / 3 * z) / R, rf = (2 / 3 * z) / R;
   let xq = qf, zq = rf, yq = -qf - rf;
   let rq = Math.round(xq), rr = Math.round(zq), ry = Math.round(yq);
@@ -116,7 +119,7 @@ view.appendChild(renderer.domElement);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, 0.5, 300);
 const center = hexCenter(W / 2 - 1, H / 2);
-const CAM0 = PAINTED ? { pos: new THREE.Vector3(center.x - 1, 30, center.z + 0.53), target: new THREE.Vector3(center.x - 1, 0, center.z + 0.5) } : { pos: new THREE.Vector3(center.x - 4, 21, center.z + 19), target: new THREE.Vector3(center.x - 1, 0, center.z + 0.5) };
+const CAM0 = PAINTED ? { pos: new THREE.Vector3(center.x - 3, 19, center.z - 3.97), target: new THREE.Vector3(center.x - 3, 0, center.z - 4) } : { pos: new THREE.Vector3(center.x - 4, 21, center.z + 19), target: new THREE.Vector3(center.x - 1, 0, center.z + 0.5) };
 camera.position.copy(CAM0.pos);
 
 const controls = new OrbitControls(camera, renderer.domElement);
@@ -124,7 +127,7 @@ controls.target.copy(CAM0.target);
 controls.enableDamping = true;
 controls.dampingFactor = 0.08;
 controls.screenSpacePanning = false;
-controls.minDistance = PAINTED ? 11 : 7;
+controls.minDistance = PAINTED ? 9 : 7;
 controls.maxDistance = 48;
 controls.minPolarAngle = PAINTED ? 0 : 0.25;
 controls.maxPolarAngle = PAINTED ? 0.001 : 1.15;
@@ -416,50 +419,39 @@ async function buildPainted() {
   }
   // cut-out pieces standing on the ground: leaned like the figures, so the depth
   // buffer sorts them and a unit can walk behind a tree or a house
-  const names = ["pine", "pine2", "spruce", "greenoak", "birch", "bush", "house", "house2", "mill", "rock", "fort_front", "fort_back"];
+  const names = ["rpine1", "rpine2", "rpine3", "rvillage"];
+  for (const n of ["rring", "rkeep"]) for (let k = 0; k < 6; k++) names.push(n + "_" + k);
   const tl = new THREE.TextureLoader(), SP = {};
   await Promise.all(names.map(async n => { const t = await tl.loadAsync("./assets/painted/sprites/" + n + ".png"); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; SP[n] = { t, ar: t.image.width / t.image.height }; }));
-  const stand = (n, x, z, h, fade = true) => {
+  // every piece is a quad leaned to the painting's viewing angle. `zb` is where the piece
+  // really touches the ground: the quad is lowered so that line sits at ground level, which
+  // leaves the picture where it is on screen but gives the depth buffer the right order.
+  const stand = (n, x, z, h, fade = true, zb = z) => {
     const w = h * SP[n].ar, g = new THREE.PlaneGeometry(w, h); g.translate(0, h / 2, 0);
     const m = new THREE.MeshBasicMaterial({ map: SP[n].t, alphaTest: 0.5, side: THREE.DoubleSide }); paintMats.push(m);
-    const q = new THREE.Mesh(g, m); q.position.set(x, 0.02, z); q.rotation.x = -0.95; q.castShadow = true; world.add(q);
+    const q = new THREE.Mesh(g, m); q.position.set(x, 0.02 - (z - zb) * 0.716 * 0.8, z); q.rotation.x = -0.95; q.castShadow = zb === z; world.add(q);
     if (fade) occluders.push({ q, m, x, z, w, d: h * 0.81 });
     return q;
   };
-  // forest: the painting's own tree masses, lifted off the ground as two canopy layers.
-  // They slide over the ground as the view moves, hide what walks beneath, and open up around units.
-  for (const [file, y] of [["canopy.png", 0.9], ["canopy2.png", 1.5]]) {
-    const ct = await tl.loadAsync("./assets/painted/" + file); ct.colorSpace = THREE.SRGBColorSpace; ct.wrapS = ct.wrapT = THREE.MirroredRepeatWrapping; ct.anisotropy = 4;
-    const cm = new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false,
-      uniforms: { map: { value: ct }, tint: { value: new THREE.Color(0xffffff) }, upos: canopyU.upos, lift: { value: y > 1 ? 1.12 : 1.0 } },
-      vertexShader: "varying vec2 vUv; varying vec3 vW; void main(){ vUv = uv; vW = (modelMatrix * vec4(position,1.0)).xyz; gl_Position = projectionMatrix * viewMatrix * vec4(vW,1.0); }",
-      fragmentShader: `uniform sampler2D map; uniform vec3 tint; uniform vec3 upos[12]; uniform float lift; varying vec2 vUv; varying vec3 vW;
-        void main(){ vec4 c = texture2D(map, vUv); float a = c.a;
-          for (int i = 0; i < 12; i++) { float d = distance(vW.xz, upos[i].xz + vec2(0.0, -0.5)); a *= mix(0.12, 1.0, smoothstep(0.7, 1.7, d)); }
-          if (a < 0.02) discard;
-          gl_FragColor = vec4(c.rgb * tint * lift, a);
-          #include <tonemapping_fragment>
-          #include <colorspace_fragment>
-        }`,
-    });
-    canopyMats.push(cm);
-    const cv = new THREE.Mesh(geo, cm); cv.position.y = y; cv.renderOrder = 4; world.add(cv);
-  }
+  const isCastle = (c, r) => { const t = T[key(c, r)]; return t === "castle" || t === "keep"; };
   for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) {
     const p = hexCenter(c, r), t = T[key(c, r)];
-    // houses sit at the back of their hex, so a unit in the village stands at the door
-    if (t === "village") stand(c === 13 && r === 10 ? "mill" : rand() < 0.5 ? "house" : "house2", p.x, p.z - 0.25, 1.8);
-    else if (t === "grass" && rand() < 0.05) stand(["greenoak", "birch", "bush", "pine2", "rock"][Math.floor(rand() * 5)], p.x + 0.4, p.z - 0.3, 1.2 + rand() * 0.8);
-  }
-  // castle: one painted fortress. Its courtyard and rear walls lie under the units,
-  // its front walls stand before them, so a unit inside is seen over the parapet.
-  {
-    const cs = [[6, 1], [5, 1], [5, 2], [6, 2]].map(h => hexCenter(h[0], h[1]));
-    const mx = cs.reduce((a, v) => a + v.x, 0) / 4, mz = cs.reduce((a, v) => a + v.z, 0) / 4, FW = 5.6, fh = FW / SP.fort_front.ar;
-    const bz = mz + 0.81 * fh * 0.46;
-    const back = stand("fort_back", mx, bz, fh, false); back.material.depthWrite = false; back.renderOrder = 1; back.castShadow = false;
-    stand("fort_front", mx, bz, fh, false);
+    if (t === "forest") {
+      // a dense stand of conifers, like the forest of the reference picture
+      for (let i = 0; i < 9; i++) { const a = rand() * 6.28, d = Math.sqrt(rand()) * 0.95, k = rand(); stand(k < 0.45 ? "rpine1" : k < 0.75 ? "rpine2" : "rpine3", p.x + Math.cos(a) * d, p.z + Math.sin(a) * d * 0.9 * ZS, k < 0.45 ? 1.25 + rand() * 0.45 : 0.9 + rand() * 0.35); }
+    }
+    else if (t === "village") stand("rvillage", p.x, p.z + 0.15, 1.25);
+    else if (isCastle(c, r)) {
+      // Wesnoth castles: each hex is a walled yard; walls stand only on edges that face
+      // open country, the keep is walled all round and higher.
+      const keep = t === "keep", n = keep ? "rkeep" : "rring", wW = 2 / 0.90 * (keep ? 1.04 : 1), wH = wW / SP[n + "_0"].ar * 1.35, zf = p.z + R * ZS + 0.1;
+      for (let k = 0; k < 6; k++) {
+        const nb = neighbor(c, r, k), other = nb[0] >= 0 && nb[0] < W && nb[1] >= 0 && nb[1] < H ? T[key(nb[0], nb[1])] : "";
+        if (!keep && (other === "castle" || other === "keep")) continue;
+        const ez = p.z + Math.sin(k * Math.PI / 3) * R * 0.8 * ZS;
+        stand(n + "_" + k, p.x, zf, wH, false, ez);
+      }
+    }
   }
 }
 
@@ -467,7 +459,7 @@ async function buildPainted() {
 // ---------------------------------------------------------------- grid & highlights
 const gridGroup = new THREE.Group();
 scene.add(gridGroup);
-const hexShape = (() => { const pts = []; for (let i = 0; i < 6; i++) { const a = Math.PI / 6 + i * Math.PI / 3; pts.push(new THREE.Vector2(Math.cos(a) * R * 0.985, Math.sin(a) * R * 0.985)); } return pts; })();
+const hexShape = (() => { const pts = []; for (let i = 0; i < 6; i++) { const a = Math.PI / 6 + i * Math.PI / 3; pts.push(new THREE.Vector2(Math.cos(a) * R * 0.985, Math.sin(a) * R * 0.985 * ZS)); } return pts; })();
 function buildGrid() {
   const pos = [];
   for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) {
@@ -530,9 +522,9 @@ async function addUnit(type, c, r, side, name) {
   spin.add(model); tilt.add(spin); holder.add(tilt);
   if (PAINTED) tilt.rotation.x = -0.95;
   holder.userData.spin = spin;
-  model.scale.setScalar(PAINTED ? 0.5 : 0.42);
+  model.scale.setScalar(PAINTED ? 0.36 : 0.42);
   // team ring
-  const ring = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.55, 40), new THREE.MeshBasicMaterial({ color: side === 1 ? 0xd8392b : 0x2f6fe0, transparent: true, opacity: 0.85, depthWrite: false }));
+  const ring = new THREE.Mesh(new THREE.RingGeometry(PAINTED ? 0.34 : 0.42, PAINTED ? 0.42 : 0.55, 40), new THREE.MeshBasicMaterial({ color: side === 1 ? 0xd8392b : 0x2f6fe0, transparent: true, opacity: 0.85, depthWrite: false }));
   ring.rotation.x = -Math.PI / 2; ring.position.y = 0.04; ring.renderOrder = 3;
   holder.add(ring);
   const p = hexCenter(c, r);
@@ -724,7 +716,7 @@ function sizePost() {
   const v = renderer.getDrawingBufferSize(new THREE.Vector2());
   rt.setSize(v.x, v.y);
   postMat.uniforms.texel.value.set(1 / v.x, 1 / v.y);
-  postMat.uniforms.radius.value = Math.round((PAINTED ? 1 : 2) * renderer.getPixelRatio());
+  postMat.uniforms.radius.value = PAINTED ? 1 : Math.round(2 * renderer.getPixelRatio());
 }
 sizePost();
 function render() {
