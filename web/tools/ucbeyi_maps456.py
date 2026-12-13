@@ -103,3 +103,4 @@ vill={(30,9):'Gs^Vct',(31,17):'Gs^Vct',(26,19):'Gs^Vct',(25,8):'Gs^Vh',(22,16):'
 for p,t in vill.items(): g[p]=t
 save('06_Yurt.map',g,W,H)
 print('pool6',px,py)
+# named Byzantine leaders are male (gender=male in the scenarios)
