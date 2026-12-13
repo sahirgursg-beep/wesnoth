@@ -533,6 +533,11 @@ void title_screen::show_preferences()
 
 void title_screen::button_callback_multiplayer()
 {
+#ifdef __EMSCRIPTEN__
+	// The browser build has no network play: go straight to a local game.
+	set_retval(MP_LOCAL);
+	return;
+#else
 	while(true) {
 		gui2::dialogs::mp_method_selection dlg;
 		dlg.show();
@@ -569,6 +574,7 @@ void title_screen::button_callback_multiplayer()
 
 		return;
 	}
+#endif
 }
 
 void title_screen::button_callback_cores()

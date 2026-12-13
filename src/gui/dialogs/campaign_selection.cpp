@@ -403,6 +403,8 @@ void campaign_selection::pre_show()
 	pages.add_page("no_campaign_selected", -1, widget_data{});
 	page_ids_.push_back(PAGE_ID_LANDING_PAGE);
 
+#ifndef __EMSCRIPTEN__
+	// (The browser build has no add-on server and ships only its own campaign.)
 	// Addon Manager link
 	config addons;
 	addons["icon"] = "icons/icon-game.png~BLIT(icons/icon-addon-publish.png)";
@@ -430,6 +432,7 @@ void campaign_selection::pre_show()
 		pages.add_page("missing_campaign_warning", -1, widget_data{});
 		page_ids_.push_back(PAGE_ID_MISSING_CAMPAIGNS);
 	}
+#endif
 
 	//
 	// Set up Mods selection dropdown

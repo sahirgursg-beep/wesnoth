@@ -102,8 +102,7 @@ for n in misc icons flags lobby masks themes items help wesnoth-icon.png; do
 	CORE+=("data/core/images/$n")
 done
 # title screen backgrounds that ship with core
-TITLE_BG=(landscape-battlefield.webp landscape-mountains-04.webp landscape-mountains-03.webp
-	landscape-bridge_sun.webp landscape-castle.webp swamp-02.jpg wesmere.webp)
+TITLE_BG=(anadolu.webp)
 for n in "${TITLE_BG[@]}"; do CORE+=("data/core/images/story/$n"); done
 # the title screen map itself (data/gui/themes/*/dialogs/title_screen.cfg)
 CORE+=(data/core/images/maps/background.webp data/core/images/maps/titlescreen.webp)
