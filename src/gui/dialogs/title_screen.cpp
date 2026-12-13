@@ -364,6 +364,15 @@ void title_screen::init_callbacks()
 	// A sanity check, exit immediately if the .cfg file didn't have a "quit" button.
 	find_widget<button>("quit", false, true);
 
+#ifdef __EMSCRIPTEN__
+	// The browser build has no add-on server, community links or Wesnoth achievements to show.
+	for(const char* hidden_id : {"addons", "achievements", "community"}) {
+		if(auto* hidden_btn = find_widget<button>(hidden_id, false, false)) {
+			hidden_btn->set_visible(widget::visibility::invisible);
+		}
+	}
+#endif
+
 	//
 	// Debug clock
 	//

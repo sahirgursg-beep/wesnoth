@@ -33,7 +33,8 @@ mkdir -p "$SITE_DIR" "$STAGE_DIR"
 CAMPAIGNS=()
 for d in "$REPO_DIR"/data/campaigns/*/; do
 	n="$(basename "$d")"
-	[ "$n" = World_Conquest ] || CAMPAIGNS+=("$n")
+	# The site is the Anatolian game: of the campaigns only Uc Beyi is shipped.
+	[ "$n" = Uc_Beyi ] && CAMPAIGNS+=("$n")
 done
 # Languages shipped besides English, each in its own package (lang-<code>)
 # that the page loads only for the language the player picks. Only languages
@@ -133,6 +134,13 @@ mapfile -t CAMPAIGN_CORE < "$CAMPAIGN_CORE_FILES"
 CORE+=("${CAMPAIGN_CORE[@]}")
 echo "campaign files in core: ${#CAMPAIGN_CORE[@]}"
 stage core "${CORE[@]}"
+# Multiplayer: only the Anatolian maps and the Anadolu era. The era takes the id
+# "era_default", which the engine falls back to when no era is named.
+find "$STAGE_DIR/core/data/multiplayer/scenarios" -mindepth 1 -maxdepth 1 ! -name "Anadolu_*" -exec rm -rf {} +
+find "$STAGE_DIR/core/data/multiplayer/maps" -mindepth 1 -maxdepth 1 ! -name "Anadolu_*" -exec rm -rf {} +
+echo "# The stock eras are not shipped in the browser build." > "$STAGE_DIR/core/data/multiplayer/eras.cfg"
+sed -i 's/^\( *\)id=era_anadolu$/\1id=era_default/' "$STAGE_DIR/core/data/multiplayer/eras_anadolu.cfg"
+grep -q "id=era_default" "$STAGE_DIR/core/data/multiplayer/eras_anadolu.cfg"
 # Only Turkish and English are offered: drop the other entries of the in-game language list.
 find "$STAGE_DIR/core/data/languages" -name "*.cfg" ! -name "tr_TR.cfg" ! -name "en_US.cfg" -delete
 # only offer title backgrounds that are in the package
@@ -188,8 +196,7 @@ done
 stage story "${STORY[@]}"
 pack story
 
-stage extras data/core/sounds data/campaigns/World_Conquest
-rm -rf "$STAGE_DIR/extras/data/campaigns/World_Conquest/music"
+stage extras data/core/sounds
 pack extras
 
 # --- one package per campaign, fetched when the campaign is started.
@@ -329,6 +336,7 @@ assert "<!-- PACKAGES -->" in html and "</head>" in html
 html = html.replace("</head>", config + "\n</head>", 1)
 open(dst, "w", encoding="utf-8").write(html.replace("<!-- PACKAGES -->", tags))
 EOF
+cp "$REPO_DIR/web/shell/anadolu.jpg" "$SITE_DIR/anadolu.jpg"
 cp "$REPO_DIR/COPYING" "$SITE_DIR/COPYING.txt"
 touch "$SITE_DIR/.nojekyll"
 

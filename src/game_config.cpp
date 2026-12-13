@@ -596,7 +596,12 @@ color_t blue_to_white(double val, bool for_text)
 
 std::string get_default_title_string()
 {
+#ifdef __EMSCRIPTEN__
+	// The browser build is the Anatolian game; the page shows this as its title.
+	std::string ret = "Anadolu";
+#else
 	std::string ret = _("The Battle for Wesnoth") + " - " + revision;
+#endif
 	return ret;
 }
 
