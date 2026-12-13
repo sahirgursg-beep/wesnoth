@@ -38,7 +38,7 @@ done
 # Languages shipped besides English, each in its own package (lang-<code>)
 # that the page loads only for the language the player picks. Only languages
 # whose script the shipped fonts cover (no CJK yet).
-LANGUAGES=(tr de fr es it pl ru cs hu pt_BR)
+LANGUAGES=(tr)
 # Fonts only needed for Chinese/Japanese/Korean (not shipped yet).
 CJK_FONTS=(DroidSansFallbackFull.ttf NotoSansJP-VariableFont_wght.ttf)
 
@@ -133,6 +133,8 @@ mapfile -t CAMPAIGN_CORE < "$CAMPAIGN_CORE_FILES"
 CORE+=("${CAMPAIGN_CORE[@]}")
 echo "campaign files in core: ${#CAMPAIGN_CORE[@]}"
 stage core "${CORE[@]}"
+# Only Turkish and English are offered: drop the other entries of the in-game language list.
+find "$STAGE_DIR/core/data/languages" -name "*.cfg" ! -name "tr_TR.cfg" ! -name "en_US.cfg" -delete
 # only offer title backgrounds that are in the package
 python3 - "$STAGE_DIR/core/data/game_config.cfg" "${TITLE_BG[@]}" <<'EOF'
 import re, sys
