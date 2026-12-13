@@ -1,6 +1,7 @@
 import re, glob, sys
 U={}
 for f in glob.glob('data/core/units/**/*.cfg',recursive=True):
+    if '/anadolu/' in f: continue
     s=open(f,encoding='utf8').read()
     for m in re.finditer(r'\[unit_type\](.*?)\[/unit_type\]',s,re.S):
         b=m.group(1); i=re.search(r'^\s*id=(.+)$',b,re.M); a=re.search(r'^\s*advances_to=(.+)$',b,re.M); n=re.search(r'^\s*name=\s*_\s*"([^"]+)"',b,re.M); l=re.search(r'^\s*level=(\d+)',b,re.M)
