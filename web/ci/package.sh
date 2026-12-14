@@ -78,8 +78,12 @@ for lang in "${LANGUAGES[@]}"; do
 	mkdir -p "$out"
 	for po in "$REPO_DIR"/po/*/"$lang".po; do
 		domain="$(basename "$(dirname "$po")")"
-		case "$domain" in wesnoth-manpages|wesnoth-manual) continue ;; esac
-		msgfmt --check-domain -o "$out/$domain.mo" "$po"
+		# only the domains the Anatolian game uses (core data and interface)
+		case "$domain" in wesnoth|wesnoth-lib|wesnoth-help|wesnoth-units|wesnoth-multiplayer|wesnoth-editor) ;; *) continue ;; esac
+		# rename the game and the races (web/tools/anadolu_po.py), then compile
+		python3 "$REPO_DIR/web/tools/anadolu_po.py" "$po" "$STAGE_DIR/$domain.$lang.po"
+		msgfmt --check-domain -o "$out/$domain.mo" "$STAGE_DIR/$domain.$lang.po"
+		rm "$STAGE_DIR/$domain.$lang.po"
 	done
 	echo "translations/$lang: $(ls "$out" | wc -l) domains"
 done
@@ -102,7 +106,7 @@ for n in misc icons flags lobby masks themes items help wesnoth-icon.png; do
 	CORE+=("data/core/images/$n")
 done
 # title screen backgrounds that ship with core
-TITLE_BG=(anadolu.webp)
+TITLE_BG=(anadolu.webp anadolu-gece.webp anadolu-kale.webp)
 for n in "${TITLE_BG[@]}"; do CORE+=("data/core/images/story/$n"); done
 # the title screen map itself (data/gui/themes/*/dialogs/title_screen.cfg)
 CORE+=(data/core/images/maps/background.webp data/core/images/maps/titlescreen.webp)
