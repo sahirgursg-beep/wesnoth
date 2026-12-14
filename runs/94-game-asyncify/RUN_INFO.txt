@@ -1,0 +1,4 @@
+run: 94
+name: game-asyncify
+commit: ff77c41f6ee68f6e7ca990cf5cb49005a4c14af7
+date: 2026-12-14T07:41:04Z
