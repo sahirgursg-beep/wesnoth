@@ -269,7 +269,12 @@ void title_screen::init_callbacks()
 	//
 	// About
 	//
+#ifdef __EMSCRIPTEN__
+	// The browser build has no build report, paths or community pages to show: About opens the credits.
+	register_button("about", hotkey::HOTKEY_NULL, [] { dialogs::end_credits::display(); });
+#else
 	register_button("about", hotkey::HOTKEY_NULL, [] { game_version::display(); });
+#endif
 
 	//
 	// Campaign
